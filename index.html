@@ -162,21 +162,12 @@ body.going #next .btns .cmt{min-height:40px}
 .cdel{flex:none;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:16px;cursor:pointer}
 .runnotes{margin-top:12px;text-align:left}.runnotes .tb{justify-self:start}
 .money{margin-top:12px;padding:10px 14px;border-radius:14px;background:light-dark(#e9f7ee,#13281b);font-size:18px;text-align:left}.money b{font-size:22px}
-.tb.opt{background:var(--map);border-color:var(--map);color:#fff}
 .seg2{display:flex;gap:8px;flex-wrap:wrap}.chip.on{background:var(--map);border-color:var(--map);color:#fff}.chip[disabled]{opacity:.45}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;margin:6px 0}.chk input{width:22px;height:22px}
 .hint2{font-size:12px;color:var(--muted);margin:6px 0 0}
 .linkbtn{font:inherit;font-size:12px;font-weight:700;border:0;background:none;color:var(--map);padding:6px 0;cursor:pointer}
 .sheet .fl input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 #cnote{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0}
-.review{max-height:88vh;overflow:auto;max-width:440px}
-.rvlist{display:grid;gap:4px;margin:10px 0}
-.rv{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 10px;border-radius:12px;background:var(--soft)}.rv.bad{background:light-dark(#fde3e1,#3a1512);outline:1.5px solid #d93025}
-.rvn{flex:1;font-weight:700}.rvn small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
-.rvpin{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:10px;background:var(--mapbg);text-decoration:none;font-size:20px}
-.rvlinks{display:grid;gap:6px;margin-bottom:10px}.rvlinks .btn{min-height:48px;background:var(--mapbg);border-color:var(--map);color:var(--mapink)}
-.pwarn2{background:var(--note);border:2px solid var(--notebd);color:var(--noteink);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600}
-.rv .lnum{flex:none;width:26px;height:26px;font-size:13px;margin:0}
 .backup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
 .backup .btn{font-size:14px;min-height:46px;background:transparent;border-style:dashed;color:var(--muted)}
 .welcome h2{margin:6px 0;font-size:26px}.welcome p{margin:0}
@@ -253,10 +244,9 @@ body.going #next .btns .cmt{min-height:40px}
     <ul id="list" class="list"></ul>
     <div id="runbar"></div>
     <button class="btn addnew" data-act="add">＋ Добавить клиента</button>
-    <button class="btn addnew" data-act="routedump">🧭 Скопировать маршрут для проверки (без контактов)</button>
     <div class="backup"><button class="btn" data-act="export">💾 Сохранить копию</button><label class="btn">📂 Восстановить<input type="file" id="importFile" accept=".json,application/json" hidden></label></div>
     <p id="syncNote" class="sync"></p>
-    <p class="sync">версия 24</p>
+    <p class="sync">версия 25</p>
   </div>
   <div id="detail"></div>
 </main>
@@ -467,7 +457,7 @@ function render() {
   lastNext = nextName;
   const def = defOrder();
   const changed = route.map(p => p.name).join() !== def.filter(n => !state.hidden.includes(n)).join();
-  bar.innerHTML = `<span>${phase === "plan" ? `Маршрут на сегодня · ${route.length}` : `Маршрут · доставлено ${route.length - active.length} из ${route.length}`}</span>${phase === "plan" && route.length > 1 ? `<button class="tb opt" data-act="optimize">🧭 Оптимальный порядок</button>` : ""}${changed ? `<button class="tb" data-act="reset">↺ Исходный порядок</button>` : ""}${offCount ? `<button class="tb" data-act="showall">Вернуть всех</button>` : ""}`;
+  bar.innerHTML = `<span>${phase === "plan" ? `Маршрут на сегодня · ${route.length}` : `Маршрут · доставлено ${route.length - active.length} из ${route.length}`}</span>${changed ? `<button class="tb" data-act="reset">↺ Исходный порядок</button>` : ""}${offCount ? `<button class="tb" data-act="showall">Вернуть всех</button>` : ""}`;
   const firstActive = active.length ? active[0].name : null;
   list.innerHTML = all.map(p => {
     const off = isOff(p), dn = isDone(p);
@@ -853,7 +843,6 @@ function formHTML(p) {
     ${f("f_maps", "Ссылка Google Maps", p.maps, "Вставь ссылку «Поделиться» из Google Maps")}
     ${f("f_address", "Адрес", p.address, "Можно пусто — возьму из ссылки")}
     ${f("f_note", "Заметка: код, квартира, вход", p.note, "", true)}
-    ${f("f_coords", "Координаты (для маршрута)", p.lat != null ? p.lat + ", " + p.lng : "", "Заполнится само при построении маршрута. Точнее всего: в Google Maps зажми дом пальцем → вверху появятся цифры → нажми, скопируй и вставь сюда")}
     <p class="err" id="ferr"></p>
     <button class="btn save" type="submit">💾 Сохранить</button>
     ${isNew ? "" : `<button class="btn del" type="button" data-act="del" data-n="${esc(p.name)}">🗑 Удалить клиента</button>`}
@@ -888,12 +877,6 @@ async function submitForm() {
   if (address) p.address = address;
   if (maps) p.maps = maps;
   if (v("f_note")) p.note = v("f_note");
-  const oldP = editing ? CONTACTS.find(x => x.name === editing) : null;
-  const cIn = v("f_coords"), cc = coordsOf(cIn);
-  if (cIn && !cc) { err.textContent = "Координаты в виде: 38.72, -9.14"; return; }
-  const sameCoords = oldP && oldP.lat != null && cIn === oldP.lat + ", " + oldP.lng;
-  // адрес поменялся, а координаты остались старые — сбросить, найдутся заново
-  if (cc && !(sameCoords && (oldP.address !== address || oldP.maps !== maps))) { p.lat = cc[0]; p.lng = cc[1]; p.geo = sameCoords ? oldP.geo || "manual" : "manual"; }
   const old = editing;
   if (old && !(await confirmBox("Сохранить изменения?", `Данные клиента ${old}${old !== name ? " → " + name : ""} будут заменены.`, "Да, сохранить"))) return;
   const next = CONTACTS.map(x => ({...x}));
@@ -1004,7 +987,6 @@ document.addEventListener("click", e => {
     if (a.dataset.act === "cmt") commentBox(a.dataset.n);
     if (a.dataset.act === "cmtrun") commentBox("");
     if (a.dataset.act === "cmtdel") { const x = state.notes.find(y => y.id === a.dataset.id); if (x) confirmBox("Удалить комментарий?", x.text, "Удалить", true).then(ok => { if (!ok) return; state.notes = state.notes.filter(y => y !== x); save(); render(); }); }
-    if (a.dataset.act === "optimize") optimizeBox();
     if (a.dataset.act === "points") pointsBox();
     if (a.dataset.act === "taskadd") {
       inputBox("📝 Заметка на сегодня", "", "Взять деньги у Марии", "Добавить").then(v => { if (!v || !v.trim()) return; state.tasks.push({id: Date.now().toString(36), text: v.trim(), done: false}); save(); render(); });
@@ -1055,7 +1037,6 @@ document.addEventListener("click", e => {
     if (a.dataset.act === "showall") { remember("Все возвращены"); state.hidden = []; save(); render(); }
     if (a.dataset.act === "undo") undo();
     if (a.dataset.act === "export") exportBackup();
-    if (a.dataset.act === "routedump") routeDump();
     if (a.dataset.act === "trip") startTrip(a.dataset.n, a.dataset.m);
     if (a.dataset.act === "arrived") arriveTrip(a.dataset.n);
     if (a.dataset.act === "today") todayBox(a.dataset.n);
@@ -1222,7 +1203,6 @@ const coordsOf = url => {
   const m = s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || s.match(/[?&](?:q|query|destination|ll)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/) || s.match(/^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/);
   return m ? [+m[1], +m[2]] : null;
 };
-const ptOf = p => (p.lat != null && p.lng != null) ? [+p.lat, +p.lng] : coordsOf(p.maps);
 const ptText = (lat, lng) => lat != null && lat !== "" ? `${lat}, ${lng}` : "";
 function pointsBox() {
   const S = SETTINGS;
@@ -1230,10 +1210,10 @@ function pointsBox() {
   wrap.className = "modal";
   wrap.innerHTML = `<form class="sheet" role="dialog" aria-modal="true" id="ptform">
     <h3>⚙️ Точки маршрута</h3>
-    <label class="fl"><span>🏠 Место выезда</span><input id="p_start" value="${esc(S.startMap || ptText(S.startLat, S.startLng))}" placeholder="Ссылка Google Maps или 38.72, -9.14" autocomplete="off"><small>Для построения маршрута. <button type="button" class="linkbtn" data-m="here">📍 Взять место, где я сейчас</button></small></label>
+    <label class="fl"><span>🏠 Место выезда</span><input id="p_start" value="${esc(S.startMap || ptText(S.startLat, S.startLng))}" placeholder="Ссылка Google Maps или 38.72, -9.14" autocomplete="off"><small><button type="button" class="linkbtn" data-m="here">📍 Взять место, где я сейчас</button></small></label>
     <label class="fl"><span>🅿️ Парковка (куда ставлю машину после рейса)</span><input id="p_park" value="${esc(S.parkMap || ptText(S.parkLat, S.parkLng))}" placeholder="Необязательно" autocomplete="off"></label>
     <label class="fl"><span>🔑 Код парковки</span><input id="p_code" value="${esc(S.parkCode || "")}" autocomplete="off"></label>
-    <div class="fl"><span>🏁 После последнего клиента еду</span><div class="seg2">${[["none", "🚫 Никуда"], ["start", "🏠 Обратно на выезд"], ["park", "🅿️ На парковку"]].map(([k, t]) => `<button type="button" class="chip${endMode() === k ? " on" : ""}" data-end="${k}">${t}</button>`).join("")}</div><small>Влияет на порядок клиентов и на экран в конце рейса</small></div>
+    <div class="fl"><span>🏁 После последнего клиента еду</span><div class="seg2">${[["none", "🚫 Никуда"], ["start", "🏠 Обратно на выезд"], ["park", "🅿️ На парковку"]].map(([k, t]) => `<button type="button" class="chip${endMode() === k ? " on" : ""}" data-end="${k}">${t}</button>`).join("")}</div><small>Покажу кнопку навигации туда в конце рейса</small></div>
     <p class="err" id="perr"></p>
     <div class="mbtns"><button type="button" class="btn" data-m="no">Отмена</button><button type="submit" class="btn mok">Сохранить</button></div>
   </form>`;
@@ -1269,329 +1249,6 @@ function hereNow() {
   return new Promise((res, rej) => {
     if (!navigator.geolocation) return rej("Телефон не даёт геолокацию");
     navigator.geolocation.getCurrentPosition(p => res([p.coords.latitude, p.coords.longitude]), () => rej("Нет доступа к местоположению — разреши его в настройках браузера"), {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000});
-  });
-}
-
-// ================= ОПТИМАЛЬНЫЙ МАРШРУТ =================
-// 1) координаты клиентов: из ссылки или один раз ищутся по адресу (OpenStreetMap) и запоминаются на телефоне
-// 2) время в пути между всеми точками: OSRM (реальные дороги), без сети — по прямой
-// 3) лучший порядок: точный перебор до 12 клиентов, дальше — улучшение перестановками
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const hav = (a, b) => { const R = 6371, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r; const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
-async function geocode(addr) {
-  // Ищем по нескольким вариантам адреса, рядом с местом выезда. Возвращаем {pt, prec}: house — дом, street — улица, area — район/индекс
-  const near = hasStartPt() ? [+SETTINGS.startLat, +SETTINGS.startLng] : [38.7223, -9.1393];
-  const raw = String(addr).replace(/\s+/g, " ").trim();
-  const cp = (raw.match(/\b\d{4}-\d{3}\b/) || [])[0] || "";
-  // убираем этаж/квартиру: «3º Esq», «2 Dto», «R/C», «apt 4», «piso 2», «andar»
-  const clean = raw.replace(/,?\s*\b\d{1,2}\s*[º°ºo]?\s*(andar|piso)?\s*(esq|esquerdo|dto|dt|direito|frente|frt|trás|tras)\b\.?/gi, "")
-    .replace(/,?\s*\b(r\/c|rc|cave|sub-?cave|loja\s*\w+|apt\.?\s*\w+|apartamento\s*\w+|piso\s*\d+|\d+\s*º?\s*andar|andar\s*\d+)\b\.?/gi, "")
-    .replace(/\s*,\s*,/g, ",").replace(/,\s*$/, "").trim();
-  const street = clean.split(",")[0].trim();
-  // сокращения Google → полные слова, как в OpenStreetMap
-  const ABBR = [[/^R\.?\s/i, "Rua "], [/^Av\.?\s|^Avda\.?\s/i, "Avenida "], [/^Tv\.?\s|^Trav\.?\s/i, "Travessa "], [/^Lg\.?\s|^Lgo\.?\s/i, "Largo "], [/^P[çc]\.?\s|^Pr\.?\s|^Pça\.?\s/i, "Praça "],
-    [/^Estr\.?\s/i, "Estrada "], [/^C[çc]\.?\s|^Cç\.ª?\s|^Calç\.?\s/i, "Calçada "], [/^Al\.?\s/i, "Alameda "], [/^Bc\.?\s/i, "Beco "], [/^Esc\.?\s|^Escad\.?\s/i, "Escadinhas "], [/^Q\.?ta\.?\s|^Qta\.?\s/i, "Quinta "], [/^Pq\.?\s/i, "Parque "], [/^Rot\.?\s/i, "Rotunda "], [/^Vla\.?\s/i, "Vila "]];
-  const full = x => ABBR.reduce((t, [re, w]) => t.replace(re, w), x).replace(/\bDr\.\s/g, "Doutor ").replace(/\bEng\.?º?\s/g, "Engenheiro ").replace(/\bSto\.?\s/g, "Santo ").replace(/\bSta\.?\s/g, "Santa ").replace(/\bD\.\s/g, "Dom ").replace(/\bS\.\s/g, "São ").replace(/\bAlm\.\s/g, "Almirante ").replace(/\bGen\.\s/g, "General ").replace(/\bCap\.\s/g, "Capitão ").replace(/\bProf\.\s/g, "Professor ").replace(/\bCons\.\s/g, "Conselheiro ").replace(/\bCmdt\.\s|\bCom\.\s/g, "Comandante ").replace(/\bMq\.\s|\bMarq\.\s/g, "Marquês ").replace(/\bInf\.\s/g, "Infante ").replace(/\bBrig\.\s/g, "Brigadeiro ");
-  const cleanF = full(clean), streetF = full(street);
-  const variants = [...new Set([cleanF, cp ? streetF + ", " + cp : "", streetF + ", Lisboa", clean, raw].filter(v => v && v.length > 4))];
-  const far = pt => hav(pt, near) > 30;
-  // индекс в адресе (1900-314) — главный ориентир: чужой индекс = чужая улица с тем же названием
-  const cp4 = cp.slice(0, 4);
-  const inLisbon = /lisbo/i.test(raw) || /^1\d{3}$/.test(cp4) || !cp4;
-  const score = (pr, pt) => (cp4 && pr.postcode ? (String(pr.postcode).startsWith(cp4) ? 4 : -9) : 0) + (inLisbon && /lisbo/i.test(pr.city || pr.county || "") ? 2 : 0) + (pr.housenumber ? 1 : 0) - hav(pt, near) / 8;
-  const VAGUE = ["city", "town", "village", "municipality", "county", "state", "country", "region", "district", "locality", "city_district", "borough"];
-  for (const q of variants) {
-    // 1) Photon (OpenStreetMap, лучше понимает неточные адреса)
-    try {
-      const r = await fetch(`https://photon.komoot.io/api/?limit=5&lang=en&lat=${near[0]}&lon=${near[1]}&q=` + encodeURIComponent(q));
-      if (r.ok) {
-        const j = await r.json();
-        let best = null;
-        for (const f of j.features || []) {
-          const pr = f.properties || {}, c = f.geometry && f.geometry.coordinates;
-          if (!c || pr.countrycode && pr.countrycode !== "PT") continue;
-          const pt = [c[1], c[0]]; if (far(pt)) continue;
-          if (VAGUE.includes(pr.type)) continue;
-          const sc = score(pr, pt); if (sc < -3) continue;
-          if (!best || sc > best.sc) best = {sc, pt, prec: pr.housenumber || pr.type === "house" ? "house" : pr.type === "street" ? "street" : "area"};
-        }
-        if (best) return {pt: best.pt, prec: best.prec};
-      }
-    } catch (e) {}
-    await sleep(250);
-  }
-  // 2) Nominatim — запасной, только в районе места выезда
-  for (const q of variants.slice(0, 2)) {
-    try {
-      const vb = [near[1] - .35, near[0] + .25, near[1] + .35, near[0] - .25].join(",");
-      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=3&addressdetails=1&countrycodes=pt&bounded=1&viewbox=${vb}&q=` + encodeURIComponent(q), {headers: {"Accept-Language": "pt,en"}});
-      if (r.ok) {
-        const j = await r.json();
-        const hit = (j || []).find(x => !VAGUE.includes(x.addresstype) && !(cp4 && x.address && x.address.postcode && !String(x.address.postcode).startsWith(cp4)));
-        if (hit) return {pt: [+hit.lat, +hit.lon], prec: hit.address && hit.address.house_number ? "house" : ["road", "street"].includes(hit.addresstype) ? "street" : "area"};
-      }
-    } catch (e) {}
-    await sleep(1100); // правило Nominatim: не чаще 1 запроса в секунду
-  }
-  return null;
-}
-// Старые автокоординаты (без пометки geo) ищутся заново — первая версия поиска ошибалась
-const GEO_V = 3; // версия поиска: при улучшении поиска автокоординаты ищутся заново
-const needsGeo = (p, redo) => (p.address || placeFromLink(p.maps)) && !coordsOf(p.maps) && (p.lat == null || (p.geo !== "manual" && (p.gv !== GEO_V || redo)));
-async function fillCoords(people, progress, redo) {
-  const miss = people.filter(p => needsGeo(p, redo));
-  const failed = [];
-  for (let i = 0; i < miss.length; i++) {
-    progress(`Ищу адреса на карте: ${i + 1} из ${miss.length}…`);
-    const k = CONTACTS.findIndex(x => x.name === miss[i].name);
-    const fromLink = placeFromLink(miss[i].maps);
-    const q = /\d{4}-\d{3}/.test(fromLink) && !/\d{4}-\d{3}/.test(miss[i].address) ? fromLink : miss[i].address;
-    let g = null; try { g = await geocode(q); } catch (e) {}
-    if (k >= 0) {
-      if (g) { CONTACTS[k].lat = g.pt[0]; CONTACTS[k].lng = g.pt[1]; CONTACTS[k].geo = g.prec; CONTACTS[k].gv = GEO_V; }
-      else { delete CONTACTS[k].lat; delete CONTACTS[k].lng; delete CONTACTS[k].geo; failed.push(miss[i].name); }
-    }
-  }
-  if (miss.length) await saveContacts(CONTACTS);
-  return failed;
-}
-const precOf = p => coordsOf(p.maps) || p.geo === "manual" ? "exact" : p.geo || "street";
-const PREC = {exact: ["✅", "точно"], house: ["✅", "дом найден"], street: ["≈", "только улица"], area: ["⚠️", "только район — проверь!"]};
-// Окно проверки: где приложение «видит» каждого клиента
-function routeReview(start, list, end, total, real, miss, before) {
-  const stops = [["Старт", start], ...list.map(p => [p.name, ptOf(p)]), ...(end ? [["Конец", end]] : [])];
-  // ссылка «весь маршрут в Google Maps» (на телефоне — до 10 точек в одной ссылке)
-  const links = [];
-  for (let i = 0; i < stops.length - 1; i += 9) {
-    const part = stops.slice(i, i + 10);
-    links.push(`https://www.google.com/maps/dir/${part.map(s => s[1][0].toFixed(6) + "," + s[1][1].toFixed(6)).join("/")}`);
-  }
-  let prev = start;
-  // далеко от всех остальных клиентов (> 4 км до ближайшего) — скорее всего адрес найден не там
-  const lone = p => { const a = ptOf(p); const d = Math.min(...list.filter(x => x !== p).map(x => hav(a, ptOf(x)))); return list.length > 2 && d > 4; };
-  const rows = list.map((p, i) => {
-    const pt = ptOf(p), km = hav(prev, pt); prev = pt;
-    const pr = lone(p) ? ["⚠️", "далеко от всех — проверь 📍"] : PREC[precOf(p)];
-    return `<div class="rv${precOf(p) === "area" || lone(p) ? " bad" : ""}"><b class="lnum">${i + 1}</b><span class="rvn">${esc(p.name)}<small>${pr[0]} ${pr[1]} · ${km < 1 ? Math.round(km * 1000) + " м" : km.toFixed(1).replace(".", ",") + " км"} от предыдущего</small></span><a class="rvpin" href="https://www.google.com/maps/search/?api=1&query=${pt[0]},${pt[1]}" target="_blank" rel="noopener" aria-label="Где ${esc(p.name)} на карте">📍</a></div>`;
-  }).join("");
-  const wrap = document.createElement("div");
-  wrap.className = "modal";
-  wrap.innerHTML = `<div class="sheet review" role="dialog" aria-modal="true">
-    <h3>🧭 Маршрут · ≈ ${dur(total * 1000)} в дороге</h3>
-    <p>${real ? "Время — по реальным дорогам." : "⚠️ Сервис дорог не ответил — считал по прямой, порядок может быть хуже."} Нажми 📍, чтобы увидеть, где приложение нашло клиента. Если точка не там — ⋯ у клиента → «Координаты».</p>
-    ${miss.length ? `<p class="pwarn2">Не нашёл на карте (стоят в конце): ${esc(miss.join(", "))}</p>` : ""}
-    <div class="rvlist">${rows}</div>
-    <div class="rvlinks">${links.map((l, i) => `<a class="btn" href="${esc(l)}" target="_blank" rel="noopener">🗺 Весь маршрут на карте${links.length > 1 ? " · часть " + (i + 1) : ""}</a>`).join("")}</div>
-    <div class="mbtns"><button class="btn" data-m="undo">↩ Вернуть как было</button><button class="btn mok" data-m="ok">Готово</button></div>
-  </div>`;
-  document.body.appendChild(wrap);
-  requestAnimationFrame(() => wrap.classList.add("open"));
-  const close = () => { wrap.classList.remove("open"); setTimeout(() => wrap.remove(), 250); };
-  wrap.addEventListener("click", e => {
-    e.stopPropagation();
-    const b = e.target.closest("[data-m]");
-    if (e.target === wrap || (b && b.dataset.m === "ok")) return close();
-    if (b && b.dataset.m === "undo") { state.order = before; save(); render(); close(); showToast("Порядок возвращён", false); }
-  });
-}
-async function travelMatrix(pts) {
-  try {
-    const coords = pts.map(p => p[1].toFixed(6) + "," + p[0].toFixed(6)).join(";");
-    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 12000);
-    const r = await fetch(`https://router.project-osrm.org/table/v1/driving/${coords}?annotations=duration`, {signal: ctl.signal});
-    const j = await r.json();
-    if (j.code === "Ok" && j.durations) return {m: j.durations.map(row => row.map(v => v == null ? 1e7 : v)), real: true};
-  } catch (e) {}
-  // запасной вариант: по прямой × 1,4, средняя скорость по городу 25 км/ч
-  return {m: pts.map(a => pts.map(b => hav(a, b) * 1.4 / 25 * 3600)), real: false};
-}
-// Путь: 0 (старт) → клиенты 1..n → (финиш n+1, если есть). Возвращает порядок клиентов.
-function solveRoute(M, n, hasEnd) {
-  const E = n + 1;
-  const cost = perm => { let c = 0, prev = 0; for (const v of perm) { c += M[prev][v]; prev = v; } return c + (hasEnd ? M[prev][E] : 0); };
-  if (n <= 1) return [...Array(n)].map((_, i) => i + 1);
-  if (n <= 12) { // точный перебор (Held–Karp)
-    const FULL = 1 << n, dp = new Float64Array(FULL * n).fill(Infinity), par = new Int8Array(FULL * n).fill(-1);
-    for (let i = 0; i < n; i++) dp[(1 << i) * n + i] = M[0][i + 1];
-    for (let s = 1; s < FULL; s++) for (let i = 0; i < n; i++) {
-      const v = dp[s * n + i]; if (!(s >> i & 1) || v === Infinity) continue;
-      for (let j = 0; j < n; j++) { if (s >> j & 1) continue; const ns = s | 1 << j, nv = v + M[i + 1][j + 1]; if (nv < dp[ns * n + j]) { dp[ns * n + j] = nv; par[ns * n + j] = i; } }
-    }
-    let best = Infinity, last = 0;
-    for (let i = 0; i < n; i++) { const v = dp[(FULL - 1) * n + i] + (hasEnd ? M[i + 1][E] : 0); if (v < best) { best = v; last = i; } }
-    const out = []; let s = FULL - 1, i = last;
-    while (i >= 0) { out.push(i + 1); const p = par[s * n + i]; s &= ~(1 << i); i = p; }
-    return out.reverse();
-  }
-  // много клиентов: ближайший сосед + перестановки (перенос кусков и разворот), несколько попыток
-  let best = null, bestC = Infinity;
-  for (let t = 0; t < 12; t++) {
-    const left = new Set([...Array(n)].map((_, i) => i + 1)); let cur = 0; const perm = [];
-    while (left.size) { const cand = [...left].sort((a, b) => M[cur][a] - M[cur][b]); const v = t && Math.random() < .25 && cand[1] ? cand[1] : cand[0]; perm.push(v); left.delete(v); cur = v; }
-    let c = cost(perm), improved = true;
-    while (improved) {
-      improved = false;
-      for (let i = 0; i < n - 1; i++) for (let k = i + 1; k < n; k++) { // разворот отрезка
-        const q = perm.slice(0, i).concat(perm.slice(i, k + 1).reverse(), perm.slice(k + 1)); const qc = cost(q);
-        if (qc < c - 1) { perm.splice(0, n, ...q); c = qc; improved = true; }
-      }
-      for (let len = 1; len <= 3; len++) for (let i = 0; i + len <= n; i++) for (let k = 0; k <= n - len; k++) { // перенос куска
-        if (k === i) continue;
-        const seg = perm.slice(i, i + len), rest = perm.slice(0, i).concat(perm.slice(i + len)); rest.splice(k, 0, ...seg);
-        const qc = cost(rest); if (qc < c - 1) { perm.splice(0, n, ...rest); c = qc; improved = true; }
-      }
-    }
-    if (c < bestC) { bestC = c; best = perm.slice(); }
-  }
-  return best;
-}
-// Соседи ближе 500 м всегда идут подряд: сначала порядок между группами, потом внутри группы — от ближнего к дальнему
-const NEAR_KM = 0.5;
-function solveGrouped(m, P, hasEnd) {
-  const n = P.length, par = [...Array(n)].map((_, i) => i);
-  const find = i => par[i] === i ? i : (par[i] = find(par[i]));
-  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (hav(P[i], P[j]) < NEAR_KM) par[find(i)] = find(j);
-  const gm = new Map(); for (let i = 0; i < n; i++) { const r = find(i); if (!gm.has(r)) gm.set(r, []); gm.get(r).push(i + 1); }
-  const groups = [...gm.values()];
-  // представитель группы — точка в её «центре»
-  const reps = groups.map(g => g.reduce((b, a) => g.reduce((s, x) => s + hav(P[a - 1], P[x - 1]), 0) < g.reduce((s, x) => s + hav(P[b - 1], P[x - 1]), 0) ? a : b, g[0]));
-  const idx = [0, ...reps, ...(hasEnd ? [n + 1] : [])];
-  const gperm = solveRoute(idx.map(a => idx.map(b => m[a][b])), groups.length, hasEnd);
-  const perm = []; let cur = 0;
-  for (const gi of gperm) { const left = groups[gi - 1].slice(); while (left.length) { left.sort((a, b) => m[cur][a] - m[cur][b]); cur = left.shift(); perm.push(cur); } }
-  return perm;
-}
-function optimizeBox() {
-  const S = SETTINGS, hasStart = hasStartPt(), hasPark = hasParkPt();
-  const people = ordered().filter(p => !isOff(p) && !isDone(p));
-  if (people.length < 2) { showToast("Нужно хотя бы 2 клиента в маршруте", false); return; }
-  const wrap = document.createElement("div");
-  wrap.className = "modal";
-  wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">
-    <h3>🧭 Оптимальный маршрут · ${people.length}</h3>
-    <p>Порядок для клиентов, которые сейчас в маршруте (убранные ✓ не считаются).</p>
-    <div class="fl"><span>Откуда стартую</span><div class="seg2">
-      <button class="chip${hasStart ? " on" : ""}" data-from="start" ${hasStart ? "" : "disabled"}>🏠 Место выезда${hasStart ? "" : " (не задано)"}</button>
-      <button class="chip${hasStart ? "" : " on"}" data-from="here">📍 Где я сейчас</button></div></div>
-    <div class="fl"><span>После последнего клиента</span><div class="seg2">
-      <button class="chip${endMode() === "none" ? " on" : ""}" data-endo="none">🚫 Никуда</button>
-      <button class="chip${endMode() === "start" ? " on" : ""}" data-endo="start" ${hasStart ? "" : "disabled"}>🏠 Обратно на выезд</button>
-      <button class="chip${endMode() === "park" ? " on" : ""}" data-endo="park" ${hasPark ? "" : "disabled"}>🅿️ Парковка${hasPark ? "" : " (не задана)"}</button></div></div>
-    <label class="chk"><input type="checkbox" id="o_redo"> 🔄 Заново найти все адреса на карте</label>
-    <p class="hint2">Для расчёта адреса (без имён) уходят в OpenStreetMap, найденные координаты сохраняются на телефоне. Точнее всего — координаты, вставленные вручную (⋯ у клиента).</p>
-    <p class="err" id="oerr"></p>
-    <div class="mbtns"><button class="btn" data-m="pts">⚙️ Точки</button><button class="btn mok" data-m="go">Построить</button></div>
-  </div>`;
-  document.body.appendChild(wrap);
-  requestAnimationFrame(() => wrap.classList.add("open"));
-  let from = hasStart ? "start" : "here", busy = false, endSel = endMode();
-  const err = wrap.querySelector("#oerr"), close = () => { wrap.classList.remove("open"); setTimeout(() => wrap.remove(), 250); };
-  wrap.addEventListener("click", async e => {
-    e.stopPropagation();
-    if (busy) return;
-    const f = e.target.closest("[data-from]");
-    if (f && !f.disabled) { from = f.dataset.from; wrap.querySelectorAll("[data-from]").forEach(b => b.classList.toggle("on", b === f)); return; }
-    const eo = e.target.closest("[data-endo]");
-    if (eo && !eo.disabled) { endSel = eo.dataset.endo; wrap.querySelectorAll("[data-endo]").forEach(b => b.classList.toggle("on", b === eo)); return; }
-    if (e.target === wrap) return close();
-    const b = e.target.closest("[data-m]"); if (!b) return;
-    if (b.dataset.m === "pts") { close(); pointsBox(); return; }
-    busy = true; b.disabled = true; err.style.color = "var(--muted)";
-    const say = t => { err.textContent = t; };
-    try {
-      let start;
-      if (from === "here") { say("Определяю, где я…"); start = await hereNow(); } else start = [+S.startLat, +S.startLng];
-      const failed = await fillCoords(people, say, wrap.querySelector("#o_redo").checked);
-      const fresh = people.map(p => CONTACTS.find(x => x.name === p.name) || p);
-      const ok = fresh.filter(p => ptOf(p)), bad = fresh.filter(p => !ptOf(p));
-      if (ok.length < 2) throw "Не нашёл адреса на карте. Открой клиентов (⋯) и вставь координаты или полную ссылку Google Maps.";
-      SETTINGS.endMode = endSel; saveSettings();
-      const end = endPt(endSel);
-      say("Считаю время в пути…");
-      const pts = [start, ...ok.map(ptOf)]; if (end) pts.push(end);
-      const {m, real} = await travelMatrix(pts);
-      say("Подбираю лучший порядок…"); await sleep(30);
-      const perm = solveGrouped(m, ok.map(ptOf), !!end);
-      let total = 0, prev = 0; perm.forEach(v => { total += m[prev][v]; prev = v; }); if (end) total += m[prev][ok.length + 1];
-      const names = perm.map(v => ok[v - 1].name).concat(bad.map(p => p.name));
-      const before = state.order.slice();
-      const inRoute = new Set(names);
-      state.order = names.concat(state.order.filter(n => !inRoute.has(n)));
-      save(); close(); render(); window.scrollTo({top: 0, behavior: "smooth"});
-      const miss = [...new Set([...failed, ...bad.map(p => p.name)])];
-      routeReview(start, perm.map(v => ok[v - 1]), end, total, real, miss, before);
-    } catch (x) {
-      err.style.color = ""; say(typeof x === "string" ? x : "Не получилось — проверь интернет и попробуй ещё раз");
-      busy = false; b.disabled = false;
-    }
-  });
-}
-
-// Текст для проверки маршрута: только имя в приложении, адрес, ссылка и найденные координаты — без контактов, кодов и заметок
-function routeDump() {
-  const all = ordered(), S = SETTINGS;
-  const line = (p, i) => {
-    const pt = ptOf(p);
-    return `${i}. ${p.name} | ${p.address || "—"} | ${p.maps || "—"} | ${pt ? pt[0].toFixed(6) + "," + pt[1].toFixed(6) + " (" + (PREC[precOf(p)] || ["", "?"])[1] + ")" : "координат нет"}`;
-  };
-  const route = all.filter(p => !isOff(p)), off = all.filter(p => isOff(p));
-  const txt = [`Выезд: ${hasStartPt() ? S.startLat + "," + S.startLng : "не задан"} · конец: ${endMode()}${hasParkPt() ? " · парковка " + S.parkLat + "," + S.parkLng : ""}`,
-    `Маршрут (${route.length}), в текущем порядке:`, ...route.map((p, i) => line(p, i + 1)),
-    ...(off.length ? ["", `Убраны сегодня (${off.length}):`, ...off.map((p, i) => line(p, i + 1))] : [])].join("\n");
-  const wrap = document.createElement("div");
-  wrap.className = "modal";
-  wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><h3>🧭 Маршрут для проверки</h3>
-    <p>Только имена из приложения, адреса, ссылки и координаты. Контактов, кодов и заметок нет.</p>
-    <textarea id="dumpta" rows="9" readonly style="width:100%;font:13px/1.4 monospace;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">${esc(txt)}</textarea>
-    <div class="mbtns"><button class="btn" data-m="no">Закрыть</button><button class="btn mok" data-m="copy">📋 Скопировать</button></div>
-    <button class="tb" data-m="paste" style="margin-top:10px;width:100%">📥 Вставить исправления от Claude</button></div>`;
-  document.body.appendChild(wrap);
-  requestAnimationFrame(() => wrap.classList.add("open"));
-  const close = () => { wrap.classList.remove("open"); setTimeout(() => wrap.remove(), 250); };
-  wrap.addEventListener("click", async e => {
-    e.stopPropagation();
-    const b = e.target.closest("[data-m]");
-    if (e.target === wrap || (b && b.dataset.m === "no")) return close();
-    if (b && b.dataset.m === "copy") {
-      let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (er) { const ta = wrap.querySelector("#dumpta"); ta.select(); ok = copyFallback(txt); }
-      showToast(ok ? "📋 Скопировано — вставь в чат с Claude" : "Не удалось — выдели текст и скопируй вручную", false);
-      if (ok) close();
-    }
-    if (b && b.dataset.m === "paste") { close(); fixBox(); }
-  });
-}
-// Исправления: строки «Имя | адрес» или «Имя | адрес | ссылка | 38.7, -9.1» — меняют адрес (и координаты) клиента с таким именем
-function fixBox() {
-  inputArea("📥 Исправления адресов", "Вставь текст от Claude. Каждая строка: Имя | адрес (| ссылка | координаты).").then(async t => {
-    if (!t) return;
-    let n = 0; const unknown = [];
-    for (const line of t.split(/\n+/)) {
-      const parts = line.replace(/^\s*\d+\.\s*/, "").split("|").map(x => x.trim());
-      if (parts.length < 2 || !parts[0]) continue;
-      const k = CONTACTS.findIndex(x => x.name.trim().toLowerCase() === parts[0].toLowerCase());
-      if (k < 0) { unknown.push(parts[0]); continue; }
-      const c = CONTACTS[k];
-      if (parts[1] && parts[1] !== "—" && parts[1] !== c.address) { c.address = parts[1]; delete c.lat; delete c.lng; delete c.geo; delete c.gv; }
-      const cc = parts.slice(2).map(x => coordsOf(x.replace(/\s*\(.*$/, ""))).find(Boolean);
-      if (cc) { c.lat = cc[0]; c.lng = cc[1]; c.geo = "manual"; }
-      n++;
-    }
-    await saveContacts(CONTACTS); render();
-    showToast(`Обновлено клиентов: ${n}` + (unknown.length ? ` · не нашёл: ${unknown.join(", ")}` : ""), false);
-  });
-}
-function inputArea(title, hint) {
-  return new Promise(resolve => {
-    const wrap = document.createElement("div");
-    wrap.className = "modal";
-    wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><p>${esc(hint)}</p>
-      <textarea id="iarea" rows="8" style="width:100%;font:13px/1.4 monospace;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></textarea>
-      <div class="mbtns"><button class="btn" data-m="no">Отмена</button><button class="btn mok" data-m="ok">Применить</button></div></div>`;
-    document.body.appendChild(wrap);
-    requestAnimationFrame(() => wrap.classList.add("open"));
-    const ta = wrap.querySelector("#iarea"); setTimeout(() => ta.focus(), 60);
-    const close = v => { wrap.classList.remove("open"); setTimeout(() => wrap.remove(), 250); resolve(v); };
-    wrap.addEventListener("click", e => { e.stopPropagation(); const b = e.target.closest("[data-m]"); if (e.target === wrap || (b && b.dataset.m === "no")) close(null); else if (b && b.dataset.m === "ok") close(ta.value.trim()); });
   });
 }
 
