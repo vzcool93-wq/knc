@@ -168,6 +168,7 @@ body.going #next .btns .cmt{min-height:40px}
 .linkbtn{font:inherit;font-size:12px;font-weight:700;border:0;background:none;color:var(--map);padding:6px 0;cursor:pointer}
 .sheet .fl input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 #cnote{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0}
+.bkp{margin-bottom:8px;border:2px solid var(--notebd);background:var(--note);color:var(--noteink)}.bkp p{margin:6px 0 10px;font-size:14px}.bkp .btn{min-height:46px}
 .backup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
 .backup .btn{font-size:14px;min-height:46px;background:transparent;border-style:dashed;color:var(--muted)}
 .welcome h2{margin:6px 0;font-size:26px}.welcome p{margin:0}
@@ -246,7 +247,7 @@ body.going #next .btns .cmt{min-height:40px}
     <button class="btn addnew" data-act="add">＋ Добавить клиента</button>
     <div class="backup"><button class="btn" data-act="export">💾 Сохранить копию</button><label class="btn">📂 Восстановить<input type="file" id="importFile" accept=".json,application/json" hidden></label></div>
     <p id="syncNote" class="sync"></p>
-    <p class="sync">версия 26</p>
+    <p class="sync">версия 27</p>
   </div>
   <div id="detail"></div>
 </main>
@@ -449,7 +450,7 @@ function render() {
   document.body.classList.toggle("going", phase === "go" && active.length > 0);
   document.getElementById("nextHead").hidden = phase === "go" && active.length > 0;
   next.innerHTML = !all.length ? `<div class="panel empty welcome"><div style="font-size:44px">📦</div><h2 class="cond">Список пуст</h2><p>Нажми «📂 Восстановить» внизу и выбери файл с контактами — или добавь клиента вручную.</p></div>`
-    : phase === "plan" ? `<div class="panel parkcard"><span><small>🅿️ Код от парковки</small><b>${esc(SETTINGS.parkCode || "не задан")}</b></span><button class="sck" data-act="points" aria-label="Изменить точки и код парковки">✏️</button></div>${tasksHTML(true)}<div class="panel plan"><b>🗺 Выставь очередь на сегодня</b><p>Удерживай и перетаскивай клиентов в нужном порядке. ✓ — убрать тех, к кому сегодня не едешь. Потом внизу нажми «Начать доставку».</p></div>`
+    : phase === "plan" ? `<div class="panel parkcard"><span><small>🅿️ Код от парковки</small><b>${esc(SETTINGS.parkCode || "не задан")}</b></span><button class="sck" data-act="points" aria-label="Изменить точки и код парковки">✏️</button></div>${backupHTML()}${tasksHTML(true)}<div class="panel plan"><b>🗺 Выставь очередь на сегодня</b><p>Удерживай и перетаскивай клиентов в нужном порядке. ✓ — убрать тех, к кому сегодня не едешь. Потом внизу нажми «Начать доставку».</p></div>`
     : phase === "stats" ? statsHTML()
     : active.length ? tasksHTML(false, active[0]) + panel(active[0]) : tasksHTML(false) + finishHTML();
   const nextName = active.length ? active[0].name : "";
@@ -916,7 +917,8 @@ function exportBackup() {
   a.download = `knc-kontakty-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.json`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  showToast("Копия сохранена в Загрузки", false);
+  markBackup();
+  showToast("💾 Копия в «Загрузках» — перешли её себе в Telegram, чтобы не потерять", false);
 }
 document.addEventListener("change", async e => {
   if (e.target.id !== "importFile") return;
@@ -930,6 +932,7 @@ document.addEventListener("change", async e => {
     await saveContacts(list.map(p => ({...p})));
     if (j.settings && typeof j.settings === "object") { SETTINGS = {...SETTINGS, ...j.settings}; saveSettings(); renderHeader(); }
     state.order = list.map(p => p.name); state.hidden = []; save(); render();
+    markBackup();
     showToast(`Загружено клиентов: ${list.length}`, false);
   } catch (err) {
     showToast("Это не файл с контактами", false);
@@ -939,6 +942,27 @@ document.addEventListener("change", async e => {
 // ===== Хранение на телефоне (без интернета и без Claude) =====
 const LKEY = "contacts-list-v1";
 const syncNote = document.getElementById("syncNote");
+// ===== Защита данных =====
+// 1) просим браузер не чистить память приложения сам (Android может стирать её, когда мало места)
+if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {});
+// 2) напоминание о копии: если не сохранял больше 7 дней
+const BKEY = "knc-backup-at", BSNOOZE = "knc-backup-snooze";
+const lsNum = k => { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } };
+function markBackup() { try { localStorage.setItem(BKEY, String(Date.now())); localStorage.removeItem(BSNOOZE); } catch (e) {} showBackupNote(); render(); }
+const backupDays = () => lsNum(BKEY) ? Math.floor((Date.now() - lsNum(BKEY)) / 86400000) : null;
+const daysWord = n => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? "день" : a >= 2 && a <= 4 && (b < 12 || b > 14) ? "дня" : "дней"; };
+function backupHTML() {
+  if (!CONTACTS.length || Date.now() < lsNum(BSNOOZE)) return "";
+  const d = backupDays();
+  if (d !== null && d < 7) return "";
+  return `<div class="panel bkp"><b>💾 ${d === null ? "Копия клиентов ещё ни разу не сохранялась" : `Копию не сохранял ${d} ${daysWord(d)}`}</b>
+    <p>Клиенты хранятся только в этом телефоне. Сохрани копию и перешли файл себе в Telegram — тогда их не потерять.</p>
+    <div class="two"><button class="btn" data-act="bkplater">Позже</button><button class="btn save" data-act="export">💾 Сохранить копию</button></div></div>`;
+}
+function showBackupNote() {
+  const d = backupDays();
+  syncNote.textContent = !CONTACTS.length ? "" : d === null ? "Копия ещё не сохранялась" : d === 0 ? "Копия сохранена сегодня" : `Последняя копия: ${d} ${daysWord(d)} назад`;
+}
 try { const saved = JSON.parse(localStorage.getItem(LKEY) || "null"); if (Array.isArray(saved) && saved.length) CONTACTS = saved; } catch (e) {}
 async function saveContacts(list, errEl) {
   try { localStorage.setItem(LKEY, JSON.stringify(list)); CONTACTS = list; return true; }
@@ -1041,6 +1065,7 @@ document.addEventListener("click", e => {
     if (a.dataset.act === "showall") { remember("Все возвращены"); state.hidden = []; save(); render(); }
     if (a.dataset.act === "undo") undo();
     if (a.dataset.act === "export") exportBackup();
+    if (a.dataset.act === "bkplater") { try { localStorage.setItem(BSNOOZE, String(Date.now() + 2 * 86400000)); } catch (e) {} render(); }
     if (a.dataset.act === "trip") startTrip(a.dataset.n, a.dataset.m);
     if (a.dataset.act === "arrived") arriveTrip(a.dataset.n);
     if (a.dataset.act === "today") todayBox(a.dataset.n);
@@ -1274,6 +1299,7 @@ window.addEventListener("hashchange", () => { if (applySetupLink()) { renderHead
 
 renderHeader();
 render();
+showBackupNote();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 </script>
