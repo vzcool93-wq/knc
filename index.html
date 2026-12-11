@@ -246,7 +246,7 @@ body.going #next .btns .cmt{min-height:40px}
     <button class="btn addnew" data-act="add">＋ Добавить клиента</button>
     <div class="backup"><button class="btn" data-act="export">💾 Сохранить копию</button><label class="btn">📂 Восстановить<input type="file" id="importFile" accept=".json,application/json" hidden></label></div>
     <p id="syncNote" class="sync"></p>
-    <p class="sync">версия 25</p>
+    <p class="sync">версия 26</p>
   </div>
   <div id="detail"></div>
 </main>
@@ -709,12 +709,16 @@ function statsHTML() {
     ${hist.length ? `<div class="hist"><b>Прошлые доставки</b>${hist.slice(0, 7).map(h => `<div><span>${esc(h.date)}</span><span>${h.n} кл.</span><span>${dur(h.total)}</span><span>⌀ ${dur(h.avg)}</span></div>`).join("")}</div>` : ""}
   </div>`;
 }
+const clientsWord = n => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? "клиент" : a >= 2 && a <= 4 && (b < 12 || b > 14) ? "клиента" : "клиентов"; };
 function reportText() {
-  const r = state.run, S = runStats(r, state.doneAt), d = new Date(r.start);
-  const lines = [`Доставка ${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}: ${S.legs.length} клиентов, ${hhmm(r.start)}–${hhmm(r.end)} (${dur(S.total)})`,
-    `По клиентам: ${dur(S.clientsTime)}, в среднем ${dur(S.legs.length ? S.clientsTime / S.legs.length : 0)}`];
+  const r = state.run, S = runStats(r, state.doneAt), d = new Date(r.start), n = S.legs.length;
+  const lines = [`Доставка ${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}: ${n} ${clientsWord(n)}, ${hhmm(r.start)}–${hhmm(r.end)} (${dur(S.total)})`,
+    `По клиентам: ${dur(S.clientsTime)}, в среднем ${dur(n ? S.clientsTime / n : 0)} на клиента`];
   if (r.parkStart) lines.push(`${(END_INFO[runEnd()] || END_INFO.park).label}: дорога ${dur(S.park)}`);
-  S.legs.forEach((l, i) => lines.push(`${i + 1}. ${l.name} — ${hhmm(l.t)} (+${dur(l.d)})${notesOf(l.name).length ? " — " + notesOf(l.name).map(x => x.text).join("; ") : ""}`));
+  // время на клиента = от предыдущей отметки «Доставлено» (у первого — от старта) до его отметки: дорога + передача
+  const longest = n > 2 ? S.legs.reduce((m, l) => l.d > m.d ? l : m) : null;
+  lines.push("", "Сколько времени занял каждый (дорога к нему + передача):");
+  S.legs.forEach((l, i) => lines.push(`${i + 1}. ${l.name} — ${dur(l.d)}${l === longest ? " ⏱ дольше всех" : ""} · доставлено в ${hhmm(l.t)}${notesOf(l.name).length ? "\n   ✍️ " + notesOf(l.name).map(x => x.text).join("; ") : ""}`));
   const extra = state.notes.filter(x => !S.legs.some(l => l.name === x.name));
   if (extra.length) { lines.push("", "Комментарии:"); extra.forEach(x => lines.push(`• ${x.name ? x.name + ": " : ""}${x.text}`)); }
   if (moneyTotal()) lines.push("", `💶 Получено всего: ${fmtMoney(moneyTotal())}`);
