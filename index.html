@@ -253,6 +253,7 @@ body.going #next .btns .cmt{min-height:40px}
     <ul id="list" class="list"></ul>
     <div id="runbar"></div>
     <button class="btn addnew" data-act="add">＋ Добавить клиента</button>
+    <button class="btn addnew" data-act="routedump">🧭 Скопировать маршрут для проверки (без контактов)</button>
     <div class="backup"><button class="btn" data-act="export">💾 Сохранить копию</button><label class="btn">📂 Восстановить<input type="file" id="importFile" accept=".json,application/json" hidden></label></div>
     <p id="syncNote" class="sync"></p>
   </div>
@@ -1053,6 +1054,7 @@ document.addEventListener("click", e => {
     if (a.dataset.act === "showall") { remember("Все возвращены"); state.hidden = []; save(); render(); }
     if (a.dataset.act === "undo") undo();
     if (a.dataset.act === "export") exportBackup();
+    if (a.dataset.act === "routedump") routeDump();
     if (a.dataset.act === "trip") startTrip(a.dataset.n, a.dataset.m);
     if (a.dataset.act === "arrived") arriveTrip(a.dataset.n);
     if (a.dataset.act === "today") todayBox(a.dataset.n);
@@ -1493,6 +1495,38 @@ function optimizeBox() {
     } catch (x) {
       err.style.color = ""; say(typeof x === "string" ? x : "Не получилось — проверь интернет и попробуй ещё раз");
       busy = false; b.disabled = false;
+    }
+  });
+}
+
+// Текст для проверки маршрута: только имя в приложении, адрес, ссылка и найденные координаты — без контактов, кодов и заметок
+function routeDump() {
+  const all = ordered(), S = SETTINGS;
+  const line = (p, i) => {
+    const pt = ptOf(p);
+    return `${i}. ${p.name} | ${p.address || "—"} | ${p.maps || "—"} | ${pt ? pt[0].toFixed(6) + "," + pt[1].toFixed(6) + " (" + (PREC[precOf(p)] || ["", "?"])[1] + ")" : "координат нет"}`;
+  };
+  const route = all.filter(p => !isOff(p)), off = all.filter(p => isOff(p));
+  const txt = [`Выезд: ${hasStartPt() ? S.startLat + "," + S.startLng : "не задан"} · конец: ${endMode()}${hasParkPt() ? " · парковка " + S.parkLat + "," + S.parkLng : ""}`,
+    `Маршрут (${route.length}), в текущем порядке:`, ...route.map((p, i) => line(p, i + 1)),
+    ...(off.length ? ["", `Убраны сегодня (${off.length}):`, ...off.map((p, i) => line(p, i + 1))] : [])].join("\n");
+  const wrap = document.createElement("div");
+  wrap.className = "modal";
+  wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><h3>🧭 Маршрут для проверки</h3>
+    <p>Только имена из приложения, адреса, ссылки и координаты. Контактов, кодов и заметок нет.</p>
+    <textarea id="dumpta" rows="9" readonly style="width:100%;font:13px/1.4 monospace;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">${esc(txt)}</textarea>
+    <div class="mbtns"><button class="btn" data-m="no">Закрыть</button><button class="btn mok" data-m="copy">📋 Скопировать</button></div></div>`;
+  document.body.appendChild(wrap);
+  requestAnimationFrame(() => wrap.classList.add("open"));
+  const close = () => { wrap.classList.remove("open"); setTimeout(() => wrap.remove(), 250); };
+  wrap.addEventListener("click", async e => {
+    e.stopPropagation();
+    const b = e.target.closest("[data-m]");
+    if (e.target === wrap || (b && b.dataset.m === "no")) return close();
+    if (b && b.dataset.m === "copy") {
+      let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (er) { const ta = wrap.querySelector("#dumpta"); ta.select(); ok = copyFallback(txt); }
+      showToast(ok ? "📋 Скопировано — вставь в чат с Claude" : "Не удалось — выдели текст и скопируй вручную", false);
+      if (ok) close();
     }
   });
 }
