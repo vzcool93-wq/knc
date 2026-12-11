@@ -76,70 +76,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--map);outline-offset
 .empty{text-align:center;padding:22px 10px;color:var(--muted)}
 .back{font:inherit;font-weight:700;background:none;border:0;color:var(--map);padding:6px 0 12px;min-height:44px;cursor:pointer}
 #detail{display:none}
-/* ===== вкладки ===== */
-body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
-#tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 12px rgba(0,0,0,.08)}
-.tab{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px;justify-content:center;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-.tab span{font-size:22px;line-height:1;filter:grayscale(1);opacity:.6;transition:all .2s}
-.tab.on{color:var(--brand2)}.tab.on span{filter:none;opacity:1;transform:scale(1.1)}
-#toast{bottom:calc(76px + env(safe-area-inset-bottom))}
-main[hidden]{display:none}
-#kitchen{max-width:640px;margin:0 auto;padding:12px max(3vw,10px) 40px}
-/* ===== таймеры ===== */
-#timers{position:sticky;top:0;z-index:35;display:none;flex-wrap:wrap;gap:6px;padding:8px max(3vw,10px);background:var(--bg);border-bottom:1px solid var(--line)}
-#timers.show{display:flex}
-.tmr{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 12px;border-radius:12px;background:#fff3c4;color:#3d2e00;border:2px solid #f2b705;cursor:pointer;font-size:14px}
-.tmr b{font-size:18px;font-variant-numeric:tabular-nums;min-width:52px}
-.tmr .tl{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.tmr button{min-width:38px;height:38px;border:0;border-radius:9px;background:rgba(0,0,0,.08);color:inherit;font:inherit;font-weight:800;cursor:pointer}
-.tmr.ring{background:#d93025;border-color:#d93025;color:#fff;animation:ring .8s ease-in-out infinite}
-.tmr.ring button{background:#fff;color:#d93025;min-width:52px}
-@keyframes ring{50%{transform:scale(1.05)}}
-/* ===== техкарта ===== */
-.rav{background:var(--brand)!important;font-size:18px}
-.rcp .rhead small{color:var(--muted);font-size:13px}.rcp h2{margin:2px 0 6px;font-size:clamp(22px,6.5vw,30px);line-height:1.1}
 .rmeta{margin:0 0 4px;color:var(--muted);font-size:14px}
-.pctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
-.plbl{font-weight:700}
-.pbtn{width:52px;height:52px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font-size:26px;font-weight:700;cursor:pointer}
-.pnum{width:80px;height:52px;text-align:center;font:inherit;font-size:26px;font-weight:800;border-radius:14px;border:2px solid var(--go);background:var(--bg);color:var(--ink)}
-.cookbtn{width:100%;min-height:58px;border:0;border-radius:14px;background:var(--go);color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer}
-.ing{padding:6px 10px;margin-bottom:8px}.ing h3{margin:8px 4px 4px;font-size:15px;color:var(--brand2)}
-.ingrow{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 4px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.ingrow:first-of-type{border-top:0}
-.ck{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:#fff}
-.ingrow.on .ck{background:var(--go);border-color:var(--go)}.ingrow.on .iname,.ingrow.on .iamt{opacity:.45}
-.iname{flex:1;font-size:16px}.iname small,.iamt small{display:block;color:var(--muted);font-size:12px;font-weight:400}
-.iamt{flex:none;text-align:right;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-.step{margin-bottom:8px}.step.sdone{opacity:.55}
-.shead{display:flex;align-items:center;gap:10px}.shead b{flex:1;font-size:17px}
-.snum{flex:none;width:32px;height:32px;border-radius:50%;background:var(--brand);color:var(--cream);display:grid;place-items:center;font-weight:800}
-.sdone .snum{background:var(--go)}
 .sck{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font-size:18px;font-weight:700;cursor:pointer}
-.temp{display:inline-block;margin:8px 0 0;padding:4px 10px;border-radius:10px;background:light-dark(#ffe9dc,#3a1d0e);color:light-dark(#8a3200,#ffb27a);font-weight:700;font-size:14px}
-.temp.big{font-size:18px;padding:6px 14px}
-.stext{margin:8px 0 0;font-size:16px;line-height:1.6}
-.amt{display:inline-block;padding:0 7px;border-radius:7px;background:var(--mapbg);color:var(--mapink);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
-.tchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.tchip{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid #f2b705;background:#fff3c4;color:#3d2e00;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
-.tchip.on{display:inline-flex;align-items:center;opacity:.7;cursor:default}
-.tchips.big .tchip{min-height:56px;font-size:17px;flex:1 1 auto}
-.info p{margin:0 0 8px;font-size:15px}.info p:last-child{margin:0}
-
-/* ===== фасовка ===== */
-#pack{max-width:640px;margin:0 auto;padding:12px max(3vw,10px) 40px}
-#ptext{width:100%;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;min-height:200px}
-.pstat .pnums{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 .pnums div{background:var(--soft);border-radius:12px;padding:8px 12px}.pnums b{display:block;font-size:28px;line-height:1.1}.pnums b small{font-size:16px;color:var(--muted)}.pnums span{font-size:13px;color:var(--muted)}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:12px;padding:4px}
-.seg button{min-height:44px;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.pwarn{background:var(--note);border:2px solid var(--notebd);color:var(--noteink);border-radius:12px;padding:8px 12px;margin:10px 0;font-size:14px;font-weight:600}
-.pav{background:var(--brand)!important}
-.flag.fl3{background:#fde3e1;color:#a3160b;border-color:#d93025}
-.modb{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;background:#d93025;color:#fff;font-size:12px;font-weight:800;vertical-align:middle}
-.prow .iamt{font-size:20px}
-.pdish{margin-bottom:8px;padding:8px 10px}.pdish.pdone{opacity:.55}
-.pdh{display:flex;align-items:center;gap:8px;margin:4px 4px 6px}.pdh b{flex:1;font-size:16px}.pcount{font-weight:800;font-variant-numeric:tabular-nums;background:var(--soft);border-radius:8px;padding:2px 8px}
 [hidden]{display:none!important}
 .tasks{margin-bottom:8px;border:2px solid #8b5cf6}
 .tasks .th{font-weight:800;color:light-dark(#5b21b6,#c4b5fd);margin-bottom:4px}
@@ -208,18 +147,28 @@ body.going #next .arrive{min-height:50px;margin-top:6px}
 body.going #next .arrive b{font-size:17px}body.going #next .arrive small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 body.going #next .btns{margin-top:6px;gap:6px}
 body.going #next .btns .btn{min-height:50px}
-/* ===== режим готовки ===== */
-.cook .ctop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cook .ctop span{color:var(--muted);font-size:13px;flex:1;text-align:right}
-.cprog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:4px 0 12px}.cprog i{display:block;height:100%;background:var(--go);transition:width .5s cubic-bezier(.22,1,.36,1)}
-.cstep{margin:0;color:var(--muted);font-weight:700}
-.ctitle{margin:4px 0 8px;font-size:clamp(28px,8vw,40px);line-height:1.05}
-.ctext{font-size:clamp(19px,5.2vw,23px);line-height:1.6;margin:12px 0}
-.ctext .amt{padding:1px 8px}
-.cnav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;margin-top:20px}
-.cnav .btn{min-height:64px;font-size:17px}.cnav .btn[disabled]{opacity:.35}
-.cnext{background:var(--go)!important;border-color:var(--go)!important;color:#fff!important}
+body.going #next .btns .cmt{min-height:40px}
 
 .min.copied,.arrive.copied{outline:3px solid #f2b705;outline-offset:2px}
+.gear{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:rgba(0,0,0,.25);color:inherit;font-size:20px;cursor:pointer}
+.hold{position:relative;overflow:hidden;flex-direction:column;gap:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hold .hfill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--go)}
+.hold.pressing .hfill{width:100%;transition:width .7s linear}
+.hold span,.hold small{position:relative}.hold small{font-size:11px;font-weight:600;opacity:.7;line-height:1}
+.cmt{width:100%;min-height:46px;font-size:15px;background:transparent;border-style:dashed}
+.cnotes{display:grid;gap:6px}.cnotes>b{font-size:15px}
+.cnote{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:12px;background:light-dark(#e9f7ee,#13281b);border:1.5px solid var(--go);font-size:15px}
+.cnote span{flex:1}.cnote small{color:var(--muted);font-variant-numeric:tabular-nums}
+.cdel{flex:none;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:16px;cursor:pointer}
+.runnotes{margin-top:12px;text-align:left}.runnotes .tb{justify-self:start}
+.money{margin-top:12px;padding:10px 14px;border-radius:14px;background:light-dark(#e9f7ee,#13281b);font-size:18px;text-align:left}.money b{font-size:22px}
+.tb.opt{background:var(--map);border-color:var(--map);color:#fff}
+.seg2{display:flex;gap:8px;flex-wrap:wrap}.chip.on{background:var(--map);border-color:var(--map);color:#fff}.chip[disabled]{opacity:.45}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;margin:6px 0}.chk input{width:22px;height:22px}
+.hint2{font-size:12px;color:var(--muted);margin:6px 0 0}
+.linkbtn{font:inherit;font-size:12px;font-weight:700;border:0;background:none;color:var(--map);padding:6px 0;cursor:pointer}
+.sheet .fl input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#cnote{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0}
 .backup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
 .backup .btn{font-size:14px;min-height:46px;background:transparent;border-style:dashed;color:var(--muted)}
 .welcome h2{margin:6px 0;font-size:26px}.welcome p{margin:0}
@@ -288,7 +237,6 @@ body.going #next .btns .btn{min-height:50px}
   <h1 class="cond">Keer Noon Club</h1>
   <span id="hdr" class="hdr"></span>
 </header>
-<div id="timers" aria-live="polite"></div>
 <main id="delivery">
   <div id="home">
     <div class="sec cond" id="nextHead"><span>Следующий</span></div>
@@ -302,9 +250,6 @@ body.going #next .btns .btn{min-height:50px}
   </div>
   <div id="detail"></div>
 </main>
-<main id="kitchen" hidden></main>
-<main id="pack" hidden></main>
-<nav id="tabs"><button class="tab" data-tab="kitchen"><span>🍳</span>Кухня</button><button class="tab" data-tab="pack"><span>📦</span>Фасовка</button><button class="tab" data-tab="delivery"><span>🚗</span>Доставка</button></nav>
 <script>
 {
 // ===== СПИСОК КОНТАКТОВ =====
@@ -328,7 +273,7 @@ const parkMap = () => SETTINGS.parkMap || (SETTINGS.parkLat ? `https://www.googl
 function renderHeader() {
   const h = document.getElementById("hdr");
   // код парковки больше не в шапке — он показывается только при подготовке маршрута
-  h.innerHTML = (SETTINGS.bossTg ? `<a class="boss" href="${esc(chatLink(SETTINGS.bossTg))}" target="_blank" rel="noopener"><span>💬</span><b>${esc(SETTINGS.bossName || SETTINGS.bossTg)}</b></a>` : "");
+  h.innerHTML = `<button class="gear" data-act="points" aria-label="Точки маршрута">⚙️</button>` + (SETTINGS.bossTg ? `<a class="boss" href="${esc(chatLink(SETTINGS.bossTg))}" target="_blank" rel="noopener"><span>💬</span><b>${esc(SETTINGS.bossName || SETTINGS.bossTg)}</b></a>` : "");
 }
 const MINUTES = [3, 5, 7, 10, 13, 15];
 const KEY = "contacts-state-v1";
@@ -388,7 +333,7 @@ const mapsLink = p => p.maps || "https://www.google.com/maps/search/?api=1&query
 let state = {order: defOrder(), hidden: [], today: {}};
 try {
   const st = JSON.parse(localStorage.getItem(KEY) || "null");
-  if (st && Array.isArray(st.order)) state = {order: st.order, hidden: Array.isArray(st.hidden) ? st.hidden : [], today: st.today && typeof st.today === "object" ? st.today : {}, done: Array.isArray(st.done) ? st.done : [], doneDay: st.doneDay || "", tasks: Array.isArray(st.tasks) ? st.tasks : [], run: st.run || null, doneAt: st.doneAt || {}, trip: st.trip && st.trip.name && Date.now() - st.trip.start < 6 * 3600000 ? st.trip : null};
+  if (st && Array.isArray(st.order)) state = {order: st.order, hidden: Array.isArray(st.hidden) ? st.hidden : [], today: st.today && typeof st.today === "object" ? st.today : {}, done: Array.isArray(st.done) ? st.done : [], doneDay: st.doneDay || "", tasks: Array.isArray(st.tasks) ? st.tasks : [], run: st.run || null, doneAt: st.doneAt || {}, notes: Array.isArray(st.notes) ? st.notes : [], trip: st.trip && st.trip.name && Date.now() - st.trip.start < 6 * 3600000 ? st.trip : null};
 } catch (e) {}
 state.order = state.order.map(n => RENAME[n] || n);
 state.hidden = state.hidden.map(n => RENAME[n] || n);
@@ -403,7 +348,8 @@ state.done = Array.isArray(state.done) ? state.done : [];
 // Доставка-рейс: run = {start, parkStart, end}; doneAt — во сколько доставлен каждый
 state.run = state.run && state.run.start ? state.run : null;
 state.doneAt = state.doneAt && typeof state.doneAt === "object" ? state.doneAt : {};
-if (state.doneDay !== dayKey() && !state.run) { state.done = []; state.doneAt = {}; state.doneDay = dayKey(); }
+state.notes = Array.isArray(state.notes) ? state.notes : [];
+if (state.doneDay !== dayKey() && !state.run) { state.done = []; state.doneAt = {}; state.doneDay = dayKey(); state.notes = []; }
 const isDone = p => state.done.includes(p.name);
 function markDone(name) {
   const k = state.done.indexOf(name);
@@ -441,8 +387,10 @@ function panel(p) {
     <div class="btns">
       <div class="two">
         ${main ? `<a class="btn" href="${esc(chatLink(main))}" target="_blank" rel="noopener">💬 Чат</a>` : ""}
-        ${off ? `<button class="btn done" data-act="tog" data-n="${esc(p.name)}">↩ Вернуть в маршрут</button>` : `<button class="btn done" data-act="deliver" data-n="${esc(p.name)}">${dn ? "↩ Не доставлено" : "✓ Доставлено"}</button>`}
+        ${off ? `<button class="btn done" data-act="tog" data-n="${esc(p.name)}">↩ Вернуть в маршрут</button>` : dn ? `<button class="btn done" data-act="deliver" data-n="${esc(p.name)}">↩ Не доставлено</button>` : `<button class="btn done hold" data-dhold="${esc(p.name)}"><i class="hfill"></i><span>✓ Доставлено</span><small>удерживай</small></button>`}
       </div>
+      ${notesOf(p.name).length ? `<div class="cnotes">${notesOf(p.name).map(x => noteRow(x)).join("")}</div>` : ""}
+      <button class="btn cmt" data-act="cmt" data-n="${esc(p.name)}">✍️ Комментарий${notesOf(p.name).length ? " · ещё" : ""}</button>
       ${cs.slice(1).map(c => `<a class="btn" href="${esc(chatLink(c))}" target="_blank" rel="noopener">💬 Второй контакт · ${esc(c)}</a>`).join("")}
     </div>
   </div>`;
@@ -494,7 +442,7 @@ function render() {
   document.body.classList.toggle("going", phase === "go" && active.length > 0);
   document.getElementById("nextHead").hidden = phase === "go" && active.length > 0;
   next.innerHTML = !all.length ? `<div class="panel empty welcome"><div style="font-size:44px">📦</div><h2 class="cond">Список пуст</h2><p>Нажми «📂 Восстановить» внизу и выбери файл с контактами — или добавь клиента вручную.</p></div>`
-    : phase === "plan" ? `<div class="panel parkcard"><span><small>🅿️ Код от парковки</small><b>${esc(SETTINGS.parkCode || "не задан")}</b></span><button class="sck" data-act="parkedit" aria-label="Изменить код парковки">✏️</button></div>${tasksHTML(true)}<div class="panel plan"><b>🗺 Выставь очередь на сегодня</b><p>Удерживай и перетаскивай клиентов в нужном порядке. ✓ — убрать тех, к кому сегодня не едешь. Потом внизу нажми «Начать доставку».</p></div>`
+    : phase === "plan" ? `<div class="panel parkcard"><span><small>🅿️ Код от парковки</small><b>${esc(SETTINGS.parkCode || "не задан")}</b></span><button class="sck" data-act="points" aria-label="Изменить точки и код парковки">✏️</button></div>${tasksHTML(true)}<div class="panel plan"><b>🗺 Выставь очередь на сегодня</b><p>Удерживай и перетаскивай клиентов в нужном порядке. ✓ — убрать тех, к кому сегодня не едешь. Потом внизу нажми «Начать доставку».</p></div>`
     : phase === "stats" ? statsHTML()
     : active.length ? tasksHTML(false, active[0]) + panel(active[0]) : tasksHTML(false) + finishHTML();
   const nextName = active.length ? active[0].name : "";
@@ -502,7 +450,7 @@ function render() {
   lastNext = nextName;
   const def = defOrder();
   const changed = route.map(p => p.name).join() !== def.filter(n => !state.hidden.includes(n)).join();
-  bar.innerHTML = `<span>${phase === "plan" ? `Маршрут на сегодня · ${route.length}` : `Маршрут · доставлено ${route.length - active.length} из ${route.length}`}</span>${changed ? `<button class="tb" data-act="reset">↺ Исходный порядок</button>` : ""}${offCount ? `<button class="tb" data-act="showall">Вернуть всех</button>` : ""}`;
+  bar.innerHTML = `<span>${phase === "plan" ? `Маршрут на сегодня · ${route.length}` : `Маршрут · доставлено ${route.length - active.length} из ${route.length}`}</span>${phase === "plan" && route.length > 1 ? `<button class="tb opt" data-act="optimize">🧭 Оптимальный порядок</button>` : ""}${changed ? `<button class="tb" data-act="reset">↺ Исходный порядок</button>` : ""}${offCount ? `<button class="tb" data-act="showall">Вернуть всех</button>` : ""}`;
   const firstActive = active.length ? active[0].name : null;
   list.innerHTML = all.map(p => {
     const off = isOff(p), dn = isDone(p);
@@ -744,9 +692,11 @@ function statsHTML() {
       <div><b>${dur(S.clientsTime)}</b><span>по клиентам</span></div><div><b>${dur(avg)}</b><span>в среднем на клиента</span></div></div>
     <div class="legs">
       ${row("🚀", "Старт", r.start, null)}
-      ${S.legs.map((l, i) => row(`<b class="lnum">${i + 1}</b>`, l.name, l.t, l.d, longest && l === longest && n > 2 ? "long" : "")).join("")}
+      ${S.legs.map((l, i) => row(`<b class="lnum">${i + 1}</b>`, l.name + (notesOf(l.name).length ? " ✍️" : ""), l.t, l.d, longest && l === longest && n > 2 ? "long" : "")).join("")}
       ${r.parkStart ? (S.wait > 60000 ? row("⏸", "После последнего клиента", r.parkStart, S.wait, "muted") : "") + row("🅿️", "Парковка", r.end, S.park, "parkleg") : row("🏁", "Завершение", r.end, S.tail, "muted")}
     </div>
+    ${moneyTotal() ? `<div class="money">💶 Получено: <b>${fmtMoney(moneyTotal())}</b></div>` : ""}
+    <div class="cnotes runnotes">${state.notes.length ? `<b>✍️ Комментарии</b>${state.notes.map(x => noteRow(x, true)).join("")}` : ""}<button class="tb" data-act="cmtrun">✍️ Добавить комментарий</button></div>
     ${longest && n > 2 ? `<p class="rmeta">Самый долгий отрезок — до ${esc(longest.name)}: ${dur(longest.d)}</p>` : ""}
     <div class="two" style="margin-top:12px"><button class="btn" data-act="copyreport">📋 Отчёт</button><button class="btn save" data-act="newrun">🆕 Новая доставка</button></div>
     ${hist.length ? `<div class="hist"><b>Прошлые доставки</b>${hist.slice(0, 7).map(h => `<div><span>${esc(h.date)}</span><span>${h.n} кл.</span><span>${dur(h.total)}</span><span>⌀ ${dur(h.avg)}</span></div>`).join("")}</div>` : ""}
@@ -757,10 +707,24 @@ function reportText() {
   const lines = [`Доставка ${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}: ${S.legs.length} клиентов, ${hhmm(r.start)}–${hhmm(r.end)} (${dur(S.total)})`,
     `По клиентам: ${dur(S.clientsTime)}, в среднем ${dur(S.legs.length ? S.clientsTime / S.legs.length : 0)}`];
   if (r.parkStart) lines.push(`До парковки: ${dur(S.park)}`);
-  S.legs.forEach((l, i) => lines.push(`${i + 1}. ${l.name} — ${hhmm(l.t)} (+${dur(l.d)})`));
+  S.legs.forEach((l, i) => lines.push(`${i + 1}. ${l.name} — ${hhmm(l.t)} (+${dur(l.d)})${notesOf(l.name).length ? " — " + notesOf(l.name).map(x => x.text).join("; ") : ""}`));
+  const extra = state.notes.filter(x => !S.legs.some(l => l.name === x.name));
+  if (extra.length) { lines.push("", "Комментарии:"); extra.forEach(x => lines.push(`• ${x.name ? x.name + ": " : ""}${x.text}`)); }
+  if (moneyTotal()) lines.push("", `💶 Получено всего: ${fmtMoney(moneyTotal())}`);
   return lines.join("\n");
 }
 setInterval(() => { const c = document.getElementById("parkClock"); if (c && state.run && state.run.parkStart) c.textContent = dur(Date.now() - state.run.parkStart); }, 15000);
+
+// «Доставлено» (из карточки — только удержанием) — клиент остаётся на своём месте со своим номером
+function doDeliver(n, el) {
+  const delivering = !state.done.includes(n);
+  remember(delivering ? `${n} · доставлено` : `${n} · снова в маршруте`);
+  if (delivering) celebrate(el);
+  if (delivering && state.trip && state.trip.name === n) state.trip = null;
+  markDone(n);
+  if (openName) closeDetail();
+  if (delivering) checkFinish();
+}
 
 // ===== Задачи на сегодня («взять деньги у клиента») =====
 function completeTask(t, el) {
@@ -872,6 +836,7 @@ function formHTML(p) {
     ${f("f_maps", "Ссылка Google Maps", p.maps, "Вставь ссылку «Поделиться» из Google Maps")}
     ${f("f_address", "Адрес", p.address, "Можно пусто — возьму из ссылки")}
     ${f("f_note", "Заметка: код, квартира, вход", p.note, "", true)}
+    ${f("f_coords", "Координаты (для маршрута)", p.lat != null ? p.lat + ", " + p.lng : "", "Заполнится само при построении маршрута. Если адрес найден неправильно — вставь сюда «38.72, -9.14» из Google Maps")}
     <p class="err" id="ferr"></p>
     <button class="btn save" type="submit">💾 Сохранить</button>
     ${isNew ? "" : `<button class="btn del" type="button" data-act="del" data-n="${esc(p.name)}">🗑 Удалить клиента</button>`}
@@ -906,6 +871,12 @@ async function submitForm() {
   if (address) p.address = address;
   if (maps) p.maps = maps;
   if (v("f_note")) p.note = v("f_note");
+  const oldP = editing ? CONTACTS.find(x => x.name === editing) : null;
+  const cIn = v("f_coords"), cc = coordsOf(cIn);
+  if (cIn && !cc) { err.textContent = "Координаты в виде: 38.72, -9.14"; return; }
+  const sameCoords = oldP && oldP.lat != null && cIn === oldP.lat + ", " + oldP.lng;
+  // адрес поменялся, а координаты остались старые — сбросить, найдутся заново
+  if (cc && !(sameCoords && (oldP.address !== address || oldP.maps !== maps))) { p.lat = cc[0]; p.lng = cc[1]; }
   const old = editing;
   if (old && !(await confirmBox("Сохранить изменения?", `Данные клиента ${old}${old !== name ? " → " + name : ""} будут заменены.`, "Да, сохранить"))) return;
   const next = CONTACTS.map(x => ({...x}));
@@ -944,37 +915,20 @@ function exportBackup() {
   showToast("Копия сохранена в Загрузки", false);
 }
 document.addEventListener("change", async e => {
-  if (!["importFile", "importRecipes", "importPack"].includes(e.target.id)) return;
+  if (e.target.id !== "importFile") return;
   const f = e.target.files[0]; e.target.value = "";
   if (!f) return;
   try {
     const j = JSON.parse(await f.text());
-    // Файл недели / техкарт / фасовки — любой кнопкой «Загрузить»
-    if (j && (Array.isArray(j.recipes) || typeof j.packing === "string")) {
-      let msg = [];
-      if (Array.isArray(j.recipes)) { try { await importRecipes(j); msg.push(`техкарт: ${j.recipes.length}`); } catch (er) { showToast("В файле ошибка в техкартах", false); return; } }
-      if (typeof j.packing === "string" && j.packing.trim()) {
-        const {items} = parsePack(j.packing);
-        if (items.length) {
-          if (PACK.text && PACK.text.trim() !== j.packing.trim() && !(await confirmBox("Заменить список фасовки?", "Текущий список и галочки фасовки заменятся новыми.", "Да, заменить"))) { /* оставить старый */ }
-          else { if (PACK.text.trim() !== j.packing.trim()) PACK.checks = {}; PACK.text = j.packing.trim(); PACK.open = null; savePack(); packEditing = false; msg.push(`фасовка: ${new Set(items.map(i => i.client)).size} клиентов`); }
-        }
-      }
-      if (Array.isArray(j.list)) msg.push("контакты в этом файле пропущены — загрузи их во вкладке «Доставка»");
-      if (!packEl.hidden) renderPack();
-      showToast("Загружено — " + msg.join(", "), false);
-      return;
-    }
-    if (e.target.id !== "importFile") throw 0;
     const list = Array.isArray(j) ? j : j.list;
     if (!Array.isArray(list) || !list.every(p => p && typeof p.name === "string")) throw 0;
     if (CONTACTS.length && !(await confirmBox("Заменить список?", `Сейчас клиентов: ${CONTACTS.length}. В файле: ${list.length}. Текущий список заменится.`, "Да, заменить"))) return;
     await saveContacts(list.map(p => ({...p})));
-    if (j.settings && typeof j.settings === "object") { SETTINGS = {...j.settings}; saveSettings(); renderHeader(); }
+    if (j.settings && typeof j.settings === "object") { SETTINGS = {...SETTINGS, ...j.settings}; saveSettings(); renderHeader(); }
     state.order = list.map(p => p.name); state.hidden = []; save(); render();
     showToast(`Загружено клиентов: ${list.length}`, false);
   } catch (err) {
-    showToast(e.target.id === "importFile" ? "Это не файл с контактами" : "Не понял этот файл — нужен файл недели или техкарт", false);
+    showToast("Это не файл с контактами", false);
   }
 });
 
@@ -1029,15 +983,12 @@ document.addEventListener("click", e => {
       checkFinish();
     }
     // «Доставлено» — остаётся на своём месте со своим номером
-    if (a.dataset.act === "deliver") {
-      const n = a.dataset.n, delivering = !state.done.includes(n);
-      remember(delivering ? `${n} · доставлено` : `${n} · снова в маршруте`);
-      if (delivering) celebrate(a);
-      if (delivering && state.trip && state.trip.name === n) state.trip = null;
-      markDone(n);
-      if (openName) closeDetail();
-      if (delivering) checkFinish();
-    }
+    if (a.dataset.act === "deliver") doDeliver(a.dataset.n, a);
+    if (a.dataset.act === "cmt") commentBox(a.dataset.n);
+    if (a.dataset.act === "cmtrun") commentBox("");
+    if (a.dataset.act === "cmtdel") { const x = state.notes.find(y => y.id === a.dataset.id); if (x) confirmBox("Удалить комментарий?", x.text, "Удалить", true).then(ok => { if (!ok) return; state.notes = state.notes.filter(y => y !== x); save(); render(); }); }
+    if (a.dataset.act === "optimize") optimizeBox();
+    if (a.dataset.act === "points") pointsBox();
     if (a.dataset.act === "taskadd") {
       inputBox("📝 Заметка на сегодня", "", "Взять деньги у Марии", "Добавить").then(v => { if (!v || !v.trim()) return; state.tasks.push({id: Date.now().toString(36), text: v.trim(), done: false}); save(); render(); });
     }
@@ -1055,9 +1006,6 @@ document.addEventListener("click", e => {
         // сначала видно галочку, потом заметка плавно уезжает
         if (el && !reduce) { setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateX(40px)"; }, 400); setTimeout(render, 780); } else render();
       }
-    }
-    if (a.dataset.act === "parkedit") {
-      inputBox("🅿️ Код от парковки", SETTINGS.parkCode || "").then(v => { if (v === null) return; SETTINGS.parkCode = v.trim(); saveSettings(); render(); showToast("Код парковки сохранён", false); });
     }
     if (a.dataset.act === "startrun") {
       state.run = {start: Date.now()}; state.done = []; state.doneAt = {}; state.doneDay = dayKey(); save();
@@ -1082,10 +1030,10 @@ document.addEventListener("click", e => {
     }
     if (a.dataset.act === "copyreport") {
       const t = reportText();
-      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => showToast("📋 Отчёт скопирован — можно отправить начальнику", false), () => showToast(copyFallback(t) ? "📋 Отчёт скопирован" : "Не удалось скопировать", false));
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => showToast("📋 Отчёт скопирован" + (SETTINGS.bossName ? " — можно отправить: " + SETTINGS.bossName : ""), false), () => showToast(copyFallback(t) ? "📋 Отчёт скопирован" : "Не удалось скопировать", false));
     }
     if (a.dataset.act === "newrun") {
-      state.run = null; state.done = []; state.doneAt = {}; state.hidden = []; state.trip = null; state.tasks = state.tasks.filter(t => !t.done); save(); render(); window.scrollTo(0, 0);
+      state.run = null; state.done = []; state.doneAt = {}; state.hidden = []; state.trip = null; state.notes = []; state.tasks = state.tasks.filter(t => !t.done); save(); render(); window.scrollTo(0, 0);
     }
     if (a.dataset.act === "showall") { remember("Все возвращены"); state.hidden = []; save(); render(); }
     if (a.dataset.act === "undo") undo();
@@ -1180,456 +1128,264 @@ list.addEventListener("pointercancel", endDrag);
 
 document.addEventListener("submit", e => { if (e.target.id === "cform") { e.preventDefault(); submitForm(); } });
 
-// ================= КУХНЯ =================
-// Техкарты хранятся только на телефоне (загружаются из файла), в коде их нет.
-const RKEY = "knc-recipes-v1", KSKEY = "knc-kitchen-v1", TKEY = "knc-timers-v1";
-let RECIPES = [];
-try { const r = JSON.parse(localStorage.getItem(RKEY) || "null"); if (Array.isArray(r)) RECIPES = r; } catch (e) {}
-let KS = {portions: {}, checks: {}, step: {}, done: {}};
-try { const k = JSON.parse(localStorage.getItem(KSKEY) || "null"); if (k && typeof k === "object") KS = {portions: k.portions || {}, checks: k.checks || {}, step: k.step || {}, done: k.done || {}, open: k.open || null}; } catch (e) {}
-const saveKS = () => { try { localStorage.setItem(KSKEY, JSON.stringify(KS)); } catch (e) {} };
-const saveRecipes = () => { try { localStorage.setItem(RKEY, JSON.stringify(RECIPES)); } catch (e) {} };
 
-const kitchen = document.getElementById("kitchen");
-let kOpen = KS.open || null;      // id открытой техкарты (помним между запусками)
-let kCook = false;     // режим готовки (по шагам)
-
-// --- числа ---
-const portionsOf = r => KS.portions[r.id] || r.base;
-const factorOf = r => portionsOf(r) / r.base;
-function fmtAmount(v, unit) {
-  if (unit === "шт") return Math.max(1, Math.round(v)) + " шт";
-  const u = unit || "г";
-  if (v < 10) return String(Math.round(v * 10) / 10).replace(".", ",") + " " + u;
-  const n = Math.round(v);
-  return (n >= 1000 ? n.toLocaleString("ru-RU") : String(n)) + " " + u;
+// ================= КОММЕНТАРИИ К РЕЙСУ («Мария дала 100 €») =================
+// state.notes = [{id, name, text, at}] — name "" = общий комментарий; попадают в отчёт
+const MONEY_RE = /(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur\b|euro|евро)|€\s*(\d+(?:[.,]\d{1,2})?)/gi;
+const moneyIn = t => { let s = 0, m; MONEY_RE.lastIndex = 0; while ((m = MONEY_RE.exec(t))) s += parseFloat((m[1] || m[2]).replace(",", ".")); return s; };
+const fmtMoney = v => (Math.round(v * 100) / 100).toString().replace(".", ",") + " €";
+const notesOf = name => state.notes.filter(x => x.name === name);
+const moneyTotal = () => state.notes.reduce((s, x) => s + moneyIn(x.text), 0);
+function noteRow(x, withName) {
+  return `<div class="cnote"><span>${withName && x.name ? `<b>${esc(x.name)}:</b> ` : ""}${esc(x.text)}</span><small>${hhmm(x.at)}</small><button class="cdel" data-act="cmtdel" data-id="${x.id}" aria-label="Удалить комментарий">✕</button></div>`;
 }
-function findItem(r, id) {
-  for (const s of r.sections || []) for (const it of s.items || []) if (it.id === id) return it;
-  return null;
-}
-// {id} — всё количество ингредиента, {id:b} — брутто, {50} — 50 г на базу, {3000:мл} — с единицей
-function renderText(r, text) {
-  const f = factorOf(r);
-  return esc(text).replace(/\{([^}]+)\}/g, (m, key) => {
-    const [k, mod] = key.split(":");
-    if (/^\d+([.,]\d+)?$/.test(k)) return `<span class="amt">${fmtAmount(parseFloat(k.replace(",", ".")) * f, mod)}</span>`;
-    const it = findItem(r, k);
-    if (!it) return m;
-    const base = mod === "b" && it.b ? it.b : it.g;
-    return `<span class="amt">${fmtAmount(base * f, it.unit)}</span>`;
+const CPRESETS = ["💶 Дал(а) наличными € ", "💳 Оплатил(а) картой", "📲 Перевёл(а) MB Way", "Не было дома", "Оставил у двери", "Передал соседу"];
+function commentBox(name) {
+  const wrap = document.createElement("div");
+  wrap.className = "modal";
+  wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ct">
+    <h3 id="ct">✍️ ${name ? esc(name) : "Комментарий к рейсу"}</h3>
+    <p>Попадёт в итоговый отчёт. Суммы в € посчитаю отдельно.</p>
+    <div class="presets">${CPRESETS.map(t => `<button class="chip" data-p="${esc(t)}">${esc(t.trim())}</button>`).join("")}</div>
+    <textarea id="cnote" rows="3" placeholder="Например: дала 100 €"></textarea>
+    <div class="mbtns"><button class="btn" data-m="no">Отмена</button><button class="btn mok" data-m="save">Сохранить</button></div>
+  </div>`;
+  document.body.appendChild(wrap);
+  requestAnimationFrame(() => wrap.classList.add("open"));
+  const ta = wrap.querySelector("#cnote"); setTimeout(() => ta.focus(), 60);
+  const close = () => { wrap.classList.remove("open"); setTimeout(() => wrap.remove(), 250); };
+  wrap.addEventListener("click", e => {
+    e.stopPropagation();
+    const pr = e.target.closest("[data-p]");
+    if (pr) {
+      const t = pr.dataset.p;
+      ta.value = ta.value.trim() ? ta.value.trim() + ", " + t.trim() : t;
+      ta.focus(); const end = t.includes("€") ? ta.value.indexOf("€") : ta.value.length; ta.setSelectionRange(end, end);
+      return;
+    }
+    const b = e.target.closest("[data-m]");
+    if (e.target === wrap || (b && b.dataset.m === "no")) return close();
+    if (!b) return;
+    let text = ta.value.trim(); if (/€$/.test(text) && !/\d/.test(text)) text = text.replace(/\s*€$/, "");
+    if (text) { state.notes.push({id: Date.now().toString(36), name: name || "", text, at: Date.now()}); save(); chime([[988, 0, .12], [1319, .1, .25]]); showToast("✍️ Комментарий сохранён" + (moneyIn(text) ? " · " + fmtMoney(moneyIn(text)) : ""), false); }
+    close(); render();
   });
 }
 
-// --- таймеры (считают от времени окончания, переживают закрытие приложения) ---
-let TIMERS = [];
-try { const t = JSON.parse(localStorage.getItem(TKEY) || "null"); if (Array.isArray(t)) TIMERS = t; } catch (e) {}
-const saveTimers = () => { try { localStorage.setItem(TKEY, JSON.stringify(TIMERS)); } catch (e) {} };
-const timersBar = document.getElementById("timers");
-let wakeLock = null;
-async function keepAwake(on) {
-  try {
-    if (on && !wakeLock && navigator.wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); }
-    if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
-  } catch (e) {}
-}
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && (kCook || TIMERS.some(t => !t.ack))) keepAwake(true); });
-function startTimer(label, min, rid, step) {
-  const id = Date.now() + "" + Math.floor(Math.random() * 1000);
-  TIMERS.push({id, label, rid, step, end: Date.now() + min * 60000, dur: min * 60000, ack: false, rang: false});
-  saveTimers(); renderTimers(); keepAwake(true);
-  try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (e) {}
-  showToast(`⏱ ${label}: ${min} мин`, false);
-}
-const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
-function alarm() {
-  chime([[880, 0, .25], [660, .3, .25], [880, .6, .25], [660, .9, .4]]);
-  if (navigator.vibrate) try { navigator.vibrate([400, 150, 400, 150, 600]); } catch (e) {}
-}
-let timersSig = "";
-function renderTimers() {
-  const now = Date.now();
-  const active = TIMERS.filter(t => !t.ack);
-  timersBar.classList.toggle("show", active.length > 0);
-  // Пересобираем кнопки только когда меняется набор таймеров или их состояние —
-  // иначе просто обновляем цифры, чтобы нажатия не терялись
-  const sig = active.map(t => t.id + (t.end <= now ? "R" : "")).join("|");
-  if (sig !== timersSig) {
-    timersSig = sig;
-    timersBar.innerHTML = active.map(t => {
-      const done = t.end <= now;
-      return `<div class="tmr${done ? " ring" : ""}" data-k="tmr" data-id="${t.id}">
-        <span class="tl">${esc(t.label)}</span><b>${done ? "Готово!" : mmss(t.end - now)}</b>
-        ${done ? "" : `<button data-k="tplus" data-id="${t.id}" aria-label="Плюс минута">+1</button>`}
-        <button data-k="tstop" data-id="${t.id}" aria-label="${done ? "Выключить" : "Отменить"}">${done ? "✓" : "✕"}</button>
-      </div>`;
-    }).join("");
-  } else {
-    for (const t of active) {
-      const el = timersBar.querySelector(`.tmr[data-id="${t.id}"] b`);
-      if (el && t.end > now) el.textContent = mmss(t.end - now);
+// ================= «ДОСТАВЛЕНО» — ТОЛЬКО УДЕРЖАНИЕМ =================
+const DELIVER_HOLD = 700;
+let dHold = null, dHintAt = 0;
+document.addEventListener("pointerdown", e => {
+  const el = e.target.closest("[data-dhold]");
+  if (!el) return;
+  el.classList.add("pressing");
+  if (navigator.vibrate) try { navigator.vibrate(10); } catch (er) {}
+  dHold = {el, x: e.clientX, y: e.clientY, t0: Date.now(), timer: setTimeout(() => {
+    el.classList.remove("pressing"); dHold = null;
+    if (navigator.vibrate) try { navigator.vibrate([20, 40, 30]); } catch (er) {}
+    doDeliver(el.dataset.dhold, el);
+  }, DELIVER_HOLD)};
+});
+const dCancel = hint => {
+  if (!dHold) return;
+  clearTimeout(dHold.timer); dHold.el.classList.remove("pressing");
+  if (hint && Date.now() - dHold.t0 < DELIVER_HOLD && Date.now() - dHintAt > 3000) { dHintAt = Date.now(); showToast("Удерживай кнопку, чтобы отметить «Доставлено»", false); }
+  dHold = null;
+};
+document.addEventListener("pointerup", () => dCancel(true));
+document.addEventListener("pointercancel", () => dCancel(false));
+document.addEventListener("pointermove", e => { if (dHold && (Math.abs(e.clientX - dHold.x) > 12 || Math.abs(e.clientY - dHold.y) > 12)) dCancel(false); });
+document.addEventListener("contextmenu", e => { if (e.target.closest("[data-dhold]")) e.preventDefault(); });
+
+// ================= ТОЧКИ: СТАРТ И ПАРКОВКА =================
+// Координаты из ссылки Google Maps (!3d…!4d…, @lat,lng, ?q=lat,lng) или из текста «38.72, -9.14»
+const coordsOf = url => {
+  const s = String(url || "");
+  const m = s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || s.match(/[?&](?:q|query|destination|ll)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/) || s.match(/^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/);
+  return m ? [+m[1], +m[2]] : null;
+};
+const ptOf = p => (p.lat != null && p.lng != null) ? [+p.lat, +p.lng] : coordsOf(p.maps);
+const ptText = (lat, lng) => lat != null && lat !== "" ? `${lat}, ${lng}` : "";
+function pointsBox() {
+  const S = SETTINGS;
+  const wrap = document.createElement("div");
+  wrap.className = "modal";
+  wrap.innerHTML = `<form class="sheet" role="dialog" aria-modal="true" id="ptform">
+    <h3>⚙️ Точки маршрута</h3>
+    <label class="fl"><span>🏠 Откуда стартую</span><input id="p_start" value="${esc(S.startMap || ptText(S.startLat, S.startLng))}" placeholder="Ссылка Google Maps или 38.72, -9.14" autocomplete="off"><small>Для построения маршрута. <button type="button" class="linkbtn" data-m="here">📍 Взять место, где я сейчас</button></small></label>
+    <label class="fl"><span>🅿️ Парковка (куда ставлю машину после рейса)</span><input id="p_park" value="${esc(S.parkMap || ptText(S.parkLat, S.parkLng))}" placeholder="Необязательно" autocomplete="off"></label>
+    <label class="fl"><span>🔑 Код парковки</span><input id="p_code" value="${esc(S.parkCode || "")}" autocomplete="off"></label>
+    <p class="err" id="perr"></p>
+    <div class="mbtns"><button type="button" class="btn" data-m="no">Отмена</button><button type="submit" class="btn mok">Сохранить</button></div>
+  </form>`;
+  document.body.appendChild(wrap);
+  requestAnimationFrame(() => wrap.classList.add("open"));
+  const close = () => { wrap.classList.remove("open"); setTimeout(() => wrap.remove(), 250); };
+  const err = wrap.querySelector("#perr");
+  wrap.addEventListener("click", e => {
+    e.stopPropagation();
+    if (e.target === wrap || e.target.closest("[data-m=no]")) return close();
+    if (e.target.closest("[data-m=here]")) {
+      err.textContent = "Определяю место…";
+      hereNow().then(c => { wrap.querySelector("#p_start").value = c[0].toFixed(6) + ", " + c[1].toFixed(6); err.textContent = ""; }, m => { err.textContent = m; });
     }
-  }
+  });
+  wrap.querySelector("form").addEventListener("submit", e => {
+    e.preventDefault(); e.stopPropagation();
+    const st = wrap.querySelector("#p_start").value.trim(), pk = wrap.querySelector("#p_park").value.trim();
+    const cs = coordsOf(st), cp = coordsOf(pk);
+    if (st && !cs) { err.textContent = "Не вижу координат в ссылке старта. Открой место в Google Maps на компьютере/браузере и скопируй ссылку из адресной строки — или впиши «38.72, -9.14»."; return; }
+    if (pk && !cp) { err.textContent = "Не вижу координат в ссылке парковки — впиши «38.72, -9.14» или полную ссылку из адресной строки."; return; }
+    Object.assign(SETTINGS, {startMap: /^https?:/.test(st) ? st : "", startLat: cs ? cs[0] : null, startLng: cs ? cs[1] : null,
+      parkMap: /^https?:/.test(pk) ? pk : "", parkLat: cp ? cp[0] : null, parkLng: cp ? cp[1] : null, parkCode: wrap.querySelector("#p_code").value.trim()});
+    saveSettings(); close(); render(); showToast("Точки сохранены", false);
+  });
 }
-function tickTimers() {
-  const now = Date.now();
+function hereNow() {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej("Телефон не даёт геолокацию");
+    navigator.geolocation.getCurrentPosition(p => res([p.coords.latitude, p.coords.longitude]), () => rej("Нет доступа к местоположению — разреши его в настройках браузера"), {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000});
+  });
+}
+
+// ================= ОПТИМАЛЬНЫЙ МАРШРУТ =================
+// 1) координаты клиентов: из ссылки или один раз ищутся по адресу (OpenStreetMap) и запоминаются на телефоне
+// 2) время в пути между всеми точками: OSRM (реальные дороги), без сети — по прямой
+// 3) лучший порядок: точный перебор до 12 клиентов, дальше — улучшение перестановками
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function geocode(addr) {
+  const q = String(addr).replace(/\s+/g, " ").trim();
+  const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pt&q=" + encodeURIComponent(q), {headers: {"Accept-Language": "pt,en"}});
+  if (!r.ok) throw 0;
+  const j = await r.json();
+  return j && j[0] ? [+j[0].lat, +j[0].lon] : null;
+}
+async function fillCoords(people, progress) {
+  const miss = people.filter(p => !ptOf(p) && p.address);
+  const failed = [];
   let changed = false;
-  for (const t of TIMERS) {
-    if (!t.ack && t.end <= now) {
-      // звенит каждые 4 секунды, пока не нажали ✓ (но не дольше 2 минут)
-      if (!t.rang || (now - (t.lastRing || 0) > 4000 && now - t.end < 120000)) {
-        alarm(); t.rang = true; t.lastRing = now; changed = true;
-        if (document.visibilityState !== "visible") try { if ("Notification" in window && Notification.permission === "granted") new Notification("⏱ " + t.label + " — готово!", {tag: t.id}); } catch (e) {}
+  for (let i = 0; i < miss.length; i++) {
+    progress(`Ищу адреса на карте: ${i + 1} из ${miss.length}…`);
+    try {
+      const c = await geocode(miss[i].address);
+      if (c) { const k = CONTACTS.findIndex(x => x.name === miss[i].name); if (k >= 0) { CONTACTS[k].lat = c[0]; CONTACTS[k].lng = c[1]; changed = true; } }
+      else failed.push(miss[i].name);
+    } catch (e) { failed.push(miss[i].name); }
+    if (i < miss.length - 1) await sleep(1100); // правило OpenStreetMap: не чаще 1 запроса в секунду
+  }
+  if (changed) await saveContacts(CONTACTS);
+  return failed;
+}
+const hav = (a, b) => { const R = 6371, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r; const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+async function travelMatrix(pts) {
+  try {
+    const coords = pts.map(p => p[1].toFixed(6) + "," + p[0].toFixed(6)).join(";");
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 12000);
+    const r = await fetch(`https://router.project-osrm.org/table/v1/driving/${coords}?annotations=duration`, {signal: ctl.signal});
+    const j = await r.json();
+    if (j.code === "Ok" && j.durations) return {m: j.durations.map(row => row.map(v => v == null ? 1e7 : v)), real: true};
+  } catch (e) {}
+  // запасной вариант: по прямой × 1,4, средняя скорость по городу 25 км/ч
+  return {m: pts.map(a => pts.map(b => hav(a, b) * 1.4 / 25 * 3600)), real: false};
+}
+// Путь: 0 (старт) → клиенты 1..n → (финиш n+1, если есть). Возвращает порядок клиентов.
+function solveRoute(M, n, hasEnd) {
+  const E = n + 1;
+  const cost = perm => { let c = 0, prev = 0; for (const v of perm) { c += M[prev][v]; prev = v; } return c + (hasEnd ? M[prev][E] : 0); };
+  if (n <= 1) return [...Array(n)].map((_, i) => i + 1);
+  if (n <= 12) { // точный перебор (Held–Karp)
+    const FULL = 1 << n, dp = new Float64Array(FULL * n).fill(Infinity), par = new Int8Array(FULL * n).fill(-1);
+    for (let i = 0; i < n; i++) dp[(1 << i) * n + i] = M[0][i + 1];
+    for (let s = 1; s < FULL; s++) for (let i = 0; i < n; i++) {
+      const v = dp[s * n + i]; if (!(s >> i & 1) || v === Infinity) continue;
+      for (let j = 0; j < n; j++) { if (s >> j & 1) continue; const ns = s | 1 << j, nv = v + M[i + 1][j + 1]; if (nv < dp[ns * n + j]) { dp[ns * n + j] = nv; par[ns * n + j] = i; } }
+    }
+    let best = Infinity, last = 0;
+    for (let i = 0; i < n; i++) { const v = dp[(FULL - 1) * n + i] + (hasEnd ? M[i + 1][E] : 0); if (v < best) { best = v; last = i; } }
+    const out = []; let s = FULL - 1, i = last;
+    while (i >= 0) { out.push(i + 1); const p = par[s * n + i]; s &= ~(1 << i); i = p; }
+    return out.reverse();
+  }
+  // много клиентов: ближайший сосед + перестановки (перенос кусков и разворот), несколько попыток
+  let best = null, bestC = Infinity;
+  for (let t = 0; t < 12; t++) {
+    const left = new Set([...Array(n)].map((_, i) => i + 1)); let cur = 0; const perm = [];
+    while (left.size) { const cand = [...left].sort((a, b) => M[cur][a] - M[cur][b]); const v = t && Math.random() < .25 && cand[1] ? cand[1] : cand[0]; perm.push(v); left.delete(v); cur = v; }
+    let c = cost(perm), improved = true;
+    while (improved) {
+      improved = false;
+      for (let i = 0; i < n - 1; i++) for (let k = i + 1; k < n; k++) { // разворот отрезка
+        const q = perm.slice(0, i).concat(perm.slice(i, k + 1).reverse(), perm.slice(k + 1)); const qc = cost(q);
+        if (qc < c - 1) { perm.splice(0, n, ...q); c = qc; improved = true; }
+      }
+      for (let len = 1; len <= 3; len++) for (let i = 0; i + len <= n; i++) for (let k = 0; k <= n - len; k++) { // перенос куска
+        if (k === i) continue;
+        const seg = perm.slice(i, i + len), rest = perm.slice(0, i).concat(perm.slice(i + len)); rest.splice(k, 0, ...seg);
+        const qc = cost(rest); if (qc < c - 1) { perm.splice(0, n, ...rest); c = qc; improved = true; }
       }
     }
+    if (c < bestC) { bestC = c; best = perm.slice(); }
   }
-  if (changed) saveTimers();
-  renderTimers();
-  if (!TIMERS.some(t => !t.ack) && !kCook) keepAwake(false);
+  return best;
 }
-setInterval(tickTimers, 500);
-
-// --- экраны ---
-function renderKitchen() {
-  if (!RECIPES.length) {
-    kitchen.innerHTML = `<div class="panel empty welcome"><div style="font-size:44px">🍳</div><h2 class="cond">Техкарт пока нет</h2><p>Загрузи файл с техкартами — он хранится только на этом телефоне.</p></div>
-      <label class="btn addnew">📂 Загрузить техкарты или неделю<input type="file" id="importRecipes" accept=".json,application/json" hidden></label>`;
-    return;
-  }
-  const r = RECIPES.find(x => x.id === kOpen);
-  if (!r) return renderRecipeList();
-  if (kCook) return renderCook(r);
-  renderRecipe(r);
-}
-function renderRecipeList() {
-  kitchen.innerHTML = `<div class="sec cond"><span>Техкарты · ${RECIPES.length}</span></div>
-    <ul class="list">${RECIPES.map(r => {
-      const steps = (r.steps || []).length, done = (KS.done[r.id] || []).length;
-      return `<li class="item"><button class="row" data-k="open" data-id="${esc(r.id)}">
-        <span class="av rav">🍳</span>
-        <span><div class="nm">${esc(r.title)}</div><div class="sub">${esc(r.code || "")} · ${esc(r.meal || "")} · ${portionsOf(r)} порц.${done ? ` · шаг ${Math.min(done + 1, steps)} из ${steps}` : ""}</div></span>
-      </button></li>`;
-    }).join("")}</ul>
-    <div class="backup"><button class="btn" data-k="export">💾 Копия техкарт</button><label class="btn">📂 Загрузить<input type="file" id="importRecipes" accept=".json,application/json" hidden></label></div>`;
-}
-function portionsCtl(r) {
-  return `<div class="pctl"><span class="plbl">Порций</span>
-    <button class="pbtn" data-k="pminus" aria-label="Меньше">−</button>
-    <input class="pnum" id="pnum" type="number" inputmode="numeric" min="1" max="200" value="${portionsOf(r)}">
-    <button class="pbtn" data-k="pplus" aria-label="Больше">+</button>
-    ${portionsOf(r) !== r.base ? `<button class="tb" data-k="pbase">как в карте: ${r.base}</button>` : ""}
+function optimizeBox() {
+  const S = SETTINGS, hasStart = S.startLat != null && S.startLat !== "", hasPark = S.parkLat != null && S.parkLat !== "";
+  const people = ordered().filter(p => !isOff(p) && !isDone(p));
+  if (people.length < 2) { showToast("Нужно хотя бы 2 клиента в маршруте", false); return; }
+  const wrap = document.createElement("div");
+  wrap.className = "modal";
+  wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">
+    <h3>🧭 Оптимальный маршрут · ${people.length}</h3>
+    <p>Порядок для клиентов, которые сейчас в маршруте (убранные ✓ не считаются).</p>
+    <div class="fl"><span>Откуда стартую</span><div class="seg2">
+      <button class="chip${hasStart ? " on" : ""}" data-from="start" ${hasStart ? "" : "disabled"}>🏠 Точка старта${hasStart ? "" : " (не задана)"}</button>
+      <button class="chip${hasStart ? "" : " on"}" data-from="here">📍 Где я сейчас</button></div></div>
+    <label class="chk"><input type="checkbox" id="o_park" ${hasPark ? "checked" : "disabled"}> 🅿️ В конце — на парковку${hasPark ? "" : " (не задана)"}</label>
+    <p class="hint2">Для расчёта адреса (без имён) уходят в OpenStreetMap, найденные координаты сохраняются на телефоне.</p>
+    <p class="err" id="oerr"></p>
+    <div class="mbtns"><button class="btn" data-m="pts">⚙️ Точки</button><button class="btn mok" data-m="go">Построить</button></div>
   </div>`;
-}
-function renderRecipe(r) {
-  const f = factorOf(r);
-  const checks = KS.checks[r.id] || [];
-  const doneSteps = KS.done[r.id] || [];
-  kitchen.innerHTML = `<button class="back" data-k="list">← Все техкарты</button>
-  <div class="panel rcp">
-    <div class="rhead"><small>${esc(r.code || "")} · ${esc(r.meal || "")}</small><h2 class="cond">${esc(r.title)}</h2>
-      ${r.portion ? `<p class="rmeta">${esc(r.portion)}</p>` : ""}${r.time ? `<p class="rmeta">⏱ ${esc(r.time)}</p>` : ""}</div>
-    ${portionsCtl(r)}
-    <button class="cookbtn" data-k="cook">▶ Готовить по шагам${doneSteps.length ? ` · продолжить с шага ${Math.min(doneSteps.length + 1, r.steps.length)}` : ""}</button>
-  </div>
-  <div class="sec cond"><span>Ингредиенты на ${portionsOf(r)} порц.</span>${checks.length ? `<button class="tb" data-k="uncheck">Снять галочки</button>` : ""}</div>
-  ${(r.sections || []).map(s => `<div class="panel ing"><h3>${esc(s.name)}</h3>${(s.items || []).map(it => {
-      const on = checks.includes(it.id);
-      return `<button class="ingrow${on ? " on" : ""}" data-k="check" data-id="${esc(it.id)}">
-        <span class="ck">${on ? "✓" : ""}</span>
-        <span class="iname">${esc(it.name)}${it.note ? `<small>${esc(it.note)}</small>` : ""}</span>
-        <span class="iamt">${fmtAmount(it.g * f, it.unit)}${it.b && it.b !== it.g ? `<small>брутто ${fmtAmount(it.b * f, it.unit)}</small>` : ""}</span>
-      </button>`;
-    }).join("")}</div>`).join("")}
-  <div class="sec cond"><span>Шаги</span>${doneSteps.length ? `<button class="tb" data-k="resetsteps">Сбросить шаги</button>` : ""}</div>
-  ${(r.steps || []).map((st, i) => stepCard(r, st, i, doneSteps.includes(i))).join("")}
-  ${r.info ? `<div class="sec cond"><span>Справка</span></div><div class="panel info">${Object.entries(r.info).map(([k, v]) => `<p><b>${esc(k)}:</b> ${esc(v)}</p>`).join("")}</div>` : ""}`;
-}
-function timerBtns(r, st, i) {
-  return (st.timers || []).map(t => {
-    const run = TIMERS.find(x => !x.ack && x.rid === r.id && x.step === i && x.label === t.label);
-    return run ? `<span class="tchip on">⏱ ${esc(t.label)} идёт</span>` : `<button class="tchip" data-k="timer" data-step="${i}" data-label="${esc(t.label)}" data-min="${t.min}">▶ ${esc(t.label)} · ${t.min} мин</button>`;
-  }).join("");
-}
-function stepCard(r, st, i, done) {
-  return `<div class="panel step${done ? " sdone" : ""}">
-    <div class="shead"><span class="snum">${done ? "✓" : i + 1}</span><b>${esc(st.title)}</b>
-      <button class="sck" data-k="stepdone" data-step="${i}" aria-label="Шаг выполнен">${done ? "↩" : "✓"}</button></div>
-    ${st.temp ? `<div class="temp">🔥 ${esc(st.temp)}</div>` : ""}
-    <p class="stext">${renderText(r, st.text)}</p>
-    ${(st.timers || []).length ? `<div class="tchips">${timerBtns(r, st, i)}</div>` : ""}
-  </div>`;
-}
-function renderCook(r) {
-  const n = r.steps.length;
-  const i = Math.min(KS.step[r.id] || 0, n - 1);
-  const st = r.steps[i];
-  const done = (KS.done[r.id] || []).includes(i);
-  kitchen.innerHTML = `<div class="cook">
-    <div class="ctop"><button class="back" data-k="cookexit">← Техкарта</button><span>${esc(r.title)} · ${portionsOf(r)} порц.</span></div>
-    <div class="cprog"><i style="width:${Math.round((i + 1) / n * 100)}%"></i></div>
-    <p class="cstep">Шаг ${i + 1} из ${n}${done ? " · ✓ выполнен" : ""}</p>
-    <h2 class="cond ctitle">${esc(st.title)}</h2>
-    ${st.temp ? `<div class="temp big">🔥 ${esc(st.temp)}</div>` : ""}
-    <p class="ctext">${renderText(r, st.text)}</p>
-    ${(st.timers || []).length ? `<div class="tchips big">${timerBtns(r, st, i)}</div>` : ""}
-    <div class="cnav">
-      <button class="btn" data-k="prev" ${i === 0 ? "disabled" : ""}>← Назад</button>
-      ${i < n - 1 ? `<button class="btn cnext" data-k="next">Готово, дальше →</button>` : `<button class="btn cnext" data-k="finish">✓ Блюдо готово</button>`}
-    </div>
-  </div>`;
-}
-
-// --- действия ---
-function setPortions(r, n) {
-  n = Math.max(1, Math.min(500, Math.round(n || r.base)));
-  KS.portions[r.id] = n; saveKS(); renderKitchen();
-}
-kitchen.addEventListener("change", e => {
-  if (e.target.id === "pnum") { const r = RECIPES.find(x => x.id === kOpen); if (r) setPortions(r, parseInt(e.target.value, 10)); }
-});
-kitchen.addEventListener("click", e => {
-  const a = e.target.closest("[data-k]");
-  if (!a) return;
-  const k = a.dataset.k;
-  const r = RECIPES.find(x => x.id === kOpen);
-  if (k === "open") { kOpen = KS.open = a.dataset.id; saveKS(); kCook = false; renderKitchen(); window.scrollTo(0, 0); return; }
-  if (k === "list") { kOpen = KS.open = null; saveKS(); kCook = false; renderKitchen(); window.scrollTo(0, 0); return; }
-  if (k === "export") { exportRecipes(); return; }
-  if (!r) return;
-  if (k === "pminus") setPortions(r, portionsOf(r) - 1);
-  if (k === "pplus") setPortions(r, portionsOf(r) + 1);
-  if (k === "pbase") setPortions(r, r.base);
-  if (k === "check") {
-    const c = KS.checks[r.id] = KS.checks[r.id] || [];
-    const j = c.indexOf(a.dataset.id); if (j < 0) c.push(a.dataset.id); else c.splice(j, 1);
-    saveKS(); a.classList.toggle("on"); a.querySelector(".ck").textContent = j < 0 ? "✓" : "";
-    return;
-  }
-  if (k === "uncheck") { KS.checks[r.id] = []; saveKS(); renderKitchen(); }
-  if (k === "stepdone") {
-    const d = KS.done[r.id] = KS.done[r.id] || [];
-    const i = +a.dataset.step, j = d.indexOf(i); if (j < 0) d.push(i); else d.splice(j, 1);
-    saveKS(); renderKitchen();
-  }
-  if (k === "resetsteps") { KS.done[r.id] = []; KS.step[r.id] = 0; saveKS(); renderKitchen(); }
-  if (k === "timer") { startTimer(a.dataset.label, +a.dataset.min, r.id, +a.dataset.step); renderKitchen(); }
-  if (k === "cook") {
-    const d = KS.done[r.id] || [];
-    let first = 0; while (d.includes(first) && first < r.steps.length - 1) first++;
-    KS.step[r.id] = first; saveKS(); kCook = true; keepAwake(true); renderKitchen(); window.scrollTo(0, 0);
-  }
-  if (k === "cookexit") { kCook = false; renderKitchen(); window.scrollTo(0, 0); }
-  if (k === "prev") { KS.step[r.id] = Math.max(0, (KS.step[r.id] || 0) - 1); saveKS(); renderKitchen(); }
-  if (k === "next" || k === "finish") {
-    const i = KS.step[r.id] || 0, d = KS.done[r.id] = KS.done[r.id] || [];
-    if (!d.includes(i)) d.push(i);
-    if (k === "next") { KS.step[r.id] = i + 1; saveKS(); renderKitchen(); window.scrollTo(0, 0); }
-    else { saveKS(); kCook = false; celebrate(a); showToast("🍳 " + r.title + " — готово", false); renderKitchen(); window.scrollTo(0, 0); }
-  }
-});
-timersBar.addEventListener("click", e => {
-  const a = e.target.closest("[data-k]");
-  if (!a) return;
-  const t = TIMERS.find(x => x.id === a.dataset.id);
-  if (!t) return;
-  if (a.dataset.k === "tplus") { t.end += 60000; t.dur += 60000; }
-  if (a.dataset.k === "tstop") { t.ack = true; TIMERS = TIMERS.filter(x => !x.ack); }
-  if (a.dataset.k === "tmr" && t.rid) { switchTab("kitchen"); kOpen = KS.open = t.rid; kCook = true; KS.step[t.rid] = t.step; saveKS(); renderKitchen(); window.scrollTo(0, 0); }
-  saveTimers(); renderTimers();
-  if (kOpen) renderKitchen();
-});
-function exportRecipes() {
-  const data = JSON.stringify({app: "knc", kind: "recipes", savedAt: new Date().toISOString(), recipes: RECIPES}, null, 1);
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([data], {type: "application/json"}));
-  a.download = "knc-tehkarty.json";
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  showToast("Копия техкарт сохранена в Загрузки", false);
-}
-async function importRecipes(j) {
-  const rs = j.recipes;
-  if (!Array.isArray(rs) || !rs.every(r => r && r.id && r.title && Array.isArray(r.steps) && r.base > 0)) throw 0;
-  if (RECIPES.length && !(await confirmBox("Обновить техкарты?", `Сейчас техкарт: ${RECIPES.length}. В файле: ${rs.length}. Совпадающие заменятся, новые добавятся.`, "Да, обновить"))) return;
-  for (const r of rs) { const i = RECIPES.findIndex(x => x.id === r.id); if (i >= 0) RECIPES[i] = r; else RECIPES.push(r); }
-  saveRecipes(); renderKitchen();
-  showToast(`Техкарт загружено: ${rs.length}`, false);
-}
-
-// (фасовка ниже)
-
-// ================= ФАСОВКА =================
-// Текст списка и галочки хранятся только на телефоне.
-const PKEY = "knc-pack-v1";
-let PACK = {text: "", checks: {}, view: "clients", open: null, savedAt: ""};
-try { const pk = JSON.parse(localStorage.getItem(PKEY) || "null"); if (pk && typeof pk === "object") PACK = {...PACK, ...pk, checks: pk.checks || {}}; } catch (e) {}
-const savePack = () => { try { localStorage.setItem(PKEY, JSON.stringify(PACK)); } catch (e) {} };
-const packEl = document.getElementById("pack");
-let packEditing = false;
-
-// Разбор текста вида:
-// Блюдо - Имя, Имя x2, Имя - 18
-// NO ONIONS - Имя x2 - 2          ← строка БОЛЬШИМИ буквами = замена для блюда выше
-function parsePack(text) {
-  const dishes = [];
-  const lines = String(text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  for (const line of lines) {
-    const parts = line.split(/\s+[-–—]\s+/);
-    if (parts.length < 2) continue;
-    let title = parts[0].trim(), namesPart = parts[1], stated = null;
-    if (parts.length >= 3 && /^\d+$/.test(parts[parts.length - 1].trim())) { stated = +parts[parts.length - 1].trim(); namesPart = parts.slice(1, -1).join(" - "); }
-    else namesPart = parts.slice(1).join(" - ");
-    const people = namesPart.split(",").map(x => x.trim()).filter(Boolean).map(x => {
-      const m = x.match(/^(.*?)\s*[x×х]\s*(\d+)$/i);
-      return m ? {name: m[1].trim(), qty: +m[2]} : {name: x, qty: 1};
-    }).filter(p => p.name && !/^\d+$/.test(p.name));
-    const isMod = !/[a-zа-яё]/.test(title) && dishes.length; // нет строчных букв → замена
-    if (isMod) dishes[dishes.length - 1].mods.push({mod: title, people, stated});
-    else dishes.push({dish: title, people, stated, mods: []});
-  }
-  // позиции для фасовки
-  const items = [];
-  dishes.forEach((d, di) => {
-    d.people.forEach(p => items.push({key: `${d.dish}||${p.name}`, dish: d.dish, di, mod: "", client: p.name, qty: p.qty}));
-    d.mods.forEach(m => m.people.forEach(p => items.push({key: `${d.dish}|${m.mod}|${p.name}`, dish: d.dish, di, mod: m.mod, client: p.name, qty: p.qty})));
-    const main = d.people.reduce((s, p) => s + p.qty, 0), mods = d.mods.reduce((s, m) => s + m.people.reduce((a, p) => a + p.qty, 0), 0);
-    d.main = main; d.modsQty = mods; d.total = main + mods;
-    d.warn = d.stated != null && d.stated !== main && d.stated !== main + mods ? `в тексте ${d.stated}, по именам ${main}${mods ? ` + ${mods} с заменами` : ""}` : "";
-    d.mods.forEach(m => { const q = m.people.reduce((a, p) => a + p.qty, 0); m.warn = m.stated != null && m.stated !== q ? `в тексте ${m.stated}, по именам ${q}` : ""; });
+  document.body.appendChild(wrap);
+  requestAnimationFrame(() => wrap.classList.add("open"));
+  let from = hasStart ? "start" : "here", busy = false;
+  const err = wrap.querySelector("#oerr"), close = () => { wrap.classList.remove("open"); setTimeout(() => wrap.remove(), 250); };
+  wrap.addEventListener("click", async e => {
+    e.stopPropagation();
+    if (busy) return;
+    const f = e.target.closest("[data-from]");
+    if (f && !f.disabled) { from = f.dataset.from; wrap.querySelectorAll("[data-from]").forEach(b => b.classList.toggle("on", b === f)); return; }
+    if (e.target === wrap) return close();
+    const b = e.target.closest("[data-m]"); if (!b) return;
+    if (b.dataset.m === "pts") { close(); pointsBox(); return; }
+    busy = true; b.disabled = true; err.style.color = "var(--muted)";
+    const say = t => { err.textContent = t; };
+    try {
+      let start;
+      if (from === "here") { say("Определяю, где я…"); start = await hereNow(); } else start = [+S.startLat, +S.startLng];
+      const failed = await fillCoords(people, say);
+      const fresh = people.map(p => CONTACTS.find(x => x.name === p.name) || p);
+      const ok = fresh.filter(p => ptOf(p)), bad = fresh.filter(p => !ptOf(p));
+      if (ok.length < 2) throw "Не нашёл адреса на карте. Открой клиентов (⋯) и вставь координаты или полную ссылку Google Maps.";
+      const end = wrap.querySelector("#o_park").checked && hasPark ? [+S.parkLat, +S.parkLng] : null;
+      say("Считаю время в пути…");
+      const pts = [start, ...ok.map(ptOf)]; if (end) pts.push(end);
+      const {m, real} = await travelMatrix(pts);
+      say("Подбираю лучший порядок…"); await sleep(30);
+      const perm = solveRoute(m, ok.length, !!end);
+      let total = 0, prev = 0; perm.forEach(v => { total += m[prev][v]; prev = v; }); if (end) total += m[prev][ok.length + 1];
+      const names = perm.map(v => ok[v - 1].name).concat(bad.map(p => p.name));
+      remember("Маршрут построен");
+      const inRoute = new Set(names);
+      state.order = names.concat(state.order.filter(n => !inRoute.has(n)));
+      save(); close(); render(); window.scrollTo({top: 0, behavior: "smooth"});
+      const miss = [...new Set([...failed, ...bad.map(p => p.name)])];
+      showToast(`🧭 Маршрут построен · ≈ ${dur(total * 1000)} в дороге${real ? "" : " (примерно, без интернета)"}${miss.length ? ` · не нашёл на карте: ${miss.join(", ")} — они в конце` : ""}`);
+    } catch (x) {
+      err.style.color = ""; say(typeof x === "string" ? x : "Не получилось — проверь интернет и попробуй ещё раз");
+      busy = false; b.disabled = false;
+    }
   });
-  return {dishes, items};
 }
-const isPacked = it => !!PACK.checks[it.key];
-function routeNum(name) {
-  const route = ordered().filter(x => !isOff(x));
-  const k = route.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
-  return k >= 0 ? k + 1 : 0;
-}
-function renderPack() {
-  if (!PACK.text || packEditing) return renderPackInput();
-  const {dishes, items} = parsePack(PACK.text);
-  if (!items.length) { packEditing = true; return renderPackInput("Не получилось разобрать список — проверь формат."); }
-  const clients = {};
-  for (const it of items) (clients[it.client] = clients[it.client] || []).push(it);
-  const names = Object.keys(clients).sort((a, b) => a.localeCompare(b));
-  const cDone = n => clients[n].every(isPacked);
-  const doneClients = names.filter(cDone).length;
-  const totalQty = items.reduce((s, it) => s + it.qty, 0), doneQty = items.filter(isPacked).reduce((s, it) => s + it.qty, 0);
-  const warns = dishes.flatMap(d => [d.warn ? `${d.dish}: ${d.warn}` : "", ...d.mods.map(m => m.warn ? `${d.dish} · ${m.mod}: ${m.warn}` : "")]).filter(Boolean);
-
-  if (PACK.open && clients[PACK.open]) return renderPackClient(PACK.open, clients[PACK.open]);
-
-  packEl.innerHTML = `<div class="panel pstat">
-      <div class="pnums"><div><b>${doneClients}<small>/${names.length}</small></b><span>клиентов собрано</span></div><div><b>${doneQty}<small>/${totalQty}</small></b><span>боксов</span></div></div>
-      <div class="cprog"><i style="width:${totalQty ? Math.round(doneQty / totalQty * 100) : 0}%"></i></div>
-      <div class="seg"><button class="${PACK.view === "clients" ? "on" : ""}" data-p="view" data-v="clients">👤 По клиентам</button><button class="${PACK.view === "dishes" ? "on" : ""}" data-p="view" data-v="dishes">🍱 По блюдам</button></div>
-    </div>
-    ${warns.length ? `<div class="pwarn">⚠ Проверь количество:<br>${warns.map(esc).join("<br>")}</div>` : ""}
-    ${PACK.view === "clients" ? `<ul class="list">${names.sort((a, b) => cDone(a) - cDone(b) || a.localeCompare(b)).map(n => {
-        const its = clients[n], q = its.reduce((s, it) => s + it.qty, 0), dq = its.filter(isPacked).reduce((s, it) => s + it.qty, 0);
-        const done = dq === q, rn = routeNum(n), hasMod = its.some(it => it.mod);
-        return `<li class="item${done ? " delivered" : ""}"><button class="row" data-p="client" data-n="${esc(n)}">
-          <span class="av${done ? "" : " pav"}">${done ? "✓" : q}</span>
-          <span><div class="nm">${esc(n)}${hasMod ? `<span class="flag fl3">замена</span>` : ""}${rn ? `<span class="flag">🚗 ${rn}</span>` : ""}</div>
-          <div class="sub">${dq}/${q} · ${esc([...new Set(its.map(it => shortDish(it.dish)))].join(", "))}</div></span></button></li>`;
-      }).join("")}</ul>`
-    : dishes.map((d, di) => {
-        const its = items.filter(it => it.di === di), dq = its.filter(isPacked).reduce((s, it) => s + it.qty, 0);
-        return `<div class="panel pdish${dq === d.total ? " pdone" : ""}"><div class="pdh"><b>${esc(d.dish)}</b><span class="pcount">${dq}/${d.total}</span></div>
-          ${its.map(it => packRow(it, true)).join("")}</div>`;
-      }).join("")}
-    <div class="backup"><button class="btn" data-p="edit">✏️ Изменить список</button><button class="btn" data-p="new">🆕 Новый список</button></div>
-    <label class="btn addnew">📂 Загрузить файл недели<input type="file" id="importPack" accept=".json,application/json" hidden></label>`;
-}
-const shortDish = d => d.length > 26 ? d.slice(0, 24).trim() + "…" : d;
-function packRow(it, showClient) {
-  const on = isPacked(it);
-  return `<button class="ingrow prow${on ? " on" : ""}" data-p="check" data-key="${esc(it.key)}">
-    <span class="ck">${on ? "✓" : ""}</span>
-    <span class="iname">${esc(showClient ? it.client : it.dish)}${it.mod ? `<span class="modb">${esc(it.mod)}</span>` : ""}</span>
-    <span class="iamt">${it.qty > 1 ? `×${it.qty}` : ""}</span>
-  </button>`;
-}
-function renderPackClient(name, its) {
-  const q = its.reduce((s, it) => s + it.qty, 0), done = its.every(isPacked), rn = routeNum(name);
-  packEl.innerHTML = `<button class="back" data-p="back">← Все клиенты</button>
-    <div class="panel"><div class="top"><span class="av pav">${q}</span><h2 class="cond">${esc(name)}</h2></div>
-      ${rn ? `<p class="rmeta">🚗 В маршруте доставки № ${rn}</p>` : ""}
-      ${its.some(it => it.mod) ? `<div class="pwarn">⚠ Есть замены — смотри красные пометки</div>` : ""}
-      ${its.map(it => packRow(it, false)).join("")}
-      <button class="cookbtn" data-p="all" data-n="${esc(name)}" style="margin-top:12px">${done ? "↩ Снять все галочки" : "✓ Всё собрано"}</button>
-    </div>`;
-}
-function renderPackInput(err) {
-  packEl.innerHTML = `<div class="panel"><h2 class="cond" style="margin:0 0 6px;font-size:24px">📦 Список фасовки</h2>
-    <p class="rmeta">Вставь текст списка как есть: «Блюдо - Имя, Имя x2 - 18». Строки БОЛЬШИМИ буквами (NO ONIONS…) — замены к блюду выше.</p>
-    <textarea id="ptext" rows="10" placeholder="Вставь список сюда">${esc(PACK.text)}</textarea>
-    ${err ? `<p class="err">${esc(err)}</p>` : ""}
-    <div class="two" style="margin-top:8px"><button class="btn" data-p="paste">📋 Из буфера</button><button class="btn save" data-p="parse">Разобрать →</button></div>
-    <label class="btn" style="margin-top:8px">📂 Загрузить файл недели<input type="file" id="importPack" accept=".json,application/json" hidden></label>
-    ${PACK.text ? `<button class="back" data-p="cancel">← Отмена</button>` : ""}
-  </div>`;
-}
-packEl.addEventListener("click", async e => {
-  const a = e.target.closest("[data-p]");
-  if (!a) return;
-  const k = a.dataset.p;
-  if (k === "view") { PACK.view = a.dataset.v; savePack(); renderPack(); }
-  if (k === "client") { PACK.open = a.dataset.n; savePack(); renderPack(); window.scrollTo(0, 0); }
-  if (k === "back") { PACK.open = null; savePack(); renderPack(); }
-  if (k === "check") {
-    const key = a.dataset.key, was = !!PACK.checks[key];
-    if (was) delete PACK.checks[key]; else PACK.checks[key] = 1;
-    savePack();
-    const {items} = parsePack(PACK.text);
-    const it = items.find(x => x.key === key);
-    if (!was && it && items.filter(x => x.client === it.client).every(isPacked)) { celebrate(a); showToast(`📦 ${it.client} — собрано`, false); }
-    renderPack();
-  }
-  if (k === "all") {
-    const {items} = parsePack(PACK.text), its = items.filter(x => x.client === a.dataset.n), done = its.every(isPacked);
-    its.forEach(it => { if (done) delete PACK.checks[it.key]; else PACK.checks[it.key] = 1; });
-    savePack();
-    if (!done) { celebrate(a); showToast(`📦 ${a.dataset.n} — собрано`, false); PACK.open = null; savePack(); }
-    renderPack(); window.scrollTo(0, 0);
-  }
-  if (k === "edit") { packEditing = true; renderPack(); }
-  if (k === "cancel") { packEditing = false; renderPack(); }
-  if (k === "new") {
-    if (!(await confirmBox("Начать новый список?", "Текущий список и галочки удалятся.", "Да, новый", true))) return;
-    PACK.text = ""; PACK.checks = {}; PACK.open = null; savePack(); packEditing = true; renderPack();
-  }
-  if (k === "paste") {
-    try { const t = await navigator.clipboard.readText(); if (t) document.getElementById("ptext").value = t; }
-    catch (er) { showToast("Не дали доступ к буферу — вставь вручную (долгое нажатие → Вставить)", false); }
-  }
-  if (k === "parse") {
-    const t = document.getElementById("ptext").value.trim();
-    const {items} = parsePack(t);
-    if (!items.length) return renderPackInput("Не нашёл ни одного блюда. Формат: «Блюдо - Имя, Имя x2 - 18».");
-    // галочки сохраняются для тех же блюд и людей (если список поправили утром)
-    const keys = new Set(items.map(it => it.key));
-    Object.keys(PACK.checks).forEach(key => { if (!keys.has(key)) delete PACK.checks[key]; });
-    PACK.text = t; PACK.open = null; PACK.savedAt = new Date().toISOString(); packEditing = false; savePack(); renderPack(); window.scrollTo(0, 0);
-  }
-});
-
-// --- вкладки ---
-const deliveryMain = document.getElementById("delivery");
-function switchTab(t) {
-  if (!["delivery", "kitchen", "pack"].includes(t)) t = "delivery";
-  const k = t === "kitchen";
-  deliveryMain.hidden = t !== "delivery"; kitchen.hidden = t !== "kitchen"; packEl.hidden = t !== "pack";
-  if (t === "pack") renderPack();
-  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
-  try { localStorage.setItem("knc-tab", t); } catch (e) {}
-  if (k) renderKitchen();
-  window.scrollTo(0, 0);
-}
-document.getElementById("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) switchTab(b.dataset.tab); });
-let startTab = "delivery"; try { startTab = localStorage.getItem("knc-tab") || "delivery"; } catch (e) {}
-switchTab(startTab);
-renderTimers();
 
 renderHeader();
 render();
