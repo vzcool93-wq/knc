@@ -1285,7 +1285,12 @@ async function geocode(addr) {
     .replace(/,?\s*\b(r\/c|rc|cave|sub-?cave|loja\s*\w+|apt\.?\s*\w+|apartamento\s*\w+|piso\s*\d+|\d+\s*º?\s*andar|andar\s*\d+)\b\.?/gi, "")
     .replace(/\s*,\s*,/g, ",").replace(/,\s*$/, "").trim();
   const street = clean.split(",")[0].trim();
-  const variants = [...new Set([clean, cp ? street + ", " + cp : "", street + ", Lisboa", raw].filter(v => v && v.length > 4))];
+  // сокращения Google → полные слова, как в OpenStreetMap
+  const ABBR = [[/^R\.?\s/i, "Rua "], [/^Av\.?\s|^Avda\.?\s/i, "Avenida "], [/^Tv\.?\s|^Trav\.?\s/i, "Travessa "], [/^Lg\.?\s|^Lgo\.?\s/i, "Largo "], [/^P[çc]\.?\s|^Pr\.?\s|^Pça\.?\s/i, "Praça "],
+    [/^Estr\.?\s/i, "Estrada "], [/^C[çc]\.?\s|^Cç\.ª?\s|^Calç\.?\s/i, "Calçada "], [/^Al\.?\s/i, "Alameda "], [/^Bc\.?\s/i, "Beco "], [/^Esc\.?\s|^Escad\.?\s/i, "Escadinhas "], [/^Q\.?ta\.?\s|^Qta\.?\s/i, "Quinta "], [/^Pq\.?\s/i, "Parque "], [/^Rot\.?\s/i, "Rotunda "], [/^Vla\.?\s/i, "Vila "]];
+  const full = x => ABBR.reduce((t, [re, w]) => t.replace(re, w), x).replace(/\bDr\.\s/g, "Doutor ").replace(/\bEng\.?º?\s/g, "Engenheiro ").replace(/\bSto\.?\s/g, "Santo ").replace(/\bSta\.?\s/g, "Santa ").replace(/\bD\.\s/g, "Dom ").replace(/\bS\.\s/g, "São ");
+  const cleanF = full(clean), streetF = full(street);
+  const variants = [...new Set([cleanF, cp ? streetF + ", " + cp : "", streetF + ", Lisboa", clean, raw].filter(v => v && v.length > 4))];
   const far = pt => hav(pt, near) > 45;
   const VAGUE = ["city", "town", "village", "municipality", "county", "state", "country", "region", "district", "locality", "city_district", "borough"];
   for (const q of variants) {
@@ -1321,7 +1326,8 @@ async function geocode(addr) {
   return null;
 }
 // Старые автокоординаты (без пометки geo) ищутся заново — первая версия поиска ошибалась
-const needsGeo = (p, redo) => p.address && !coordsOf(p.maps) && (p.lat == null || (p.geo !== "manual" && (!p.geo || redo)));
+const GEO_V = 2; // версия поиска: при улучшении поиска автокоординаты ищутся заново
+const needsGeo = (p, redo) => p.address && !coordsOf(p.maps) && (p.lat == null || (p.geo !== "manual" && (p.gv !== GEO_V || redo)));
 async function fillCoords(people, progress, redo) {
   const miss = people.filter(p => needsGeo(p, redo));
   const failed = [];
@@ -1330,7 +1336,7 @@ async function fillCoords(people, progress, redo) {
     const k = CONTACTS.findIndex(x => x.name === miss[i].name);
     let g = null; try { g = await geocode(miss[i].address); } catch (e) {}
     if (k >= 0) {
-      if (g) { CONTACTS[k].lat = g.pt[0]; CONTACTS[k].lng = g.pt[1]; CONTACTS[k].geo = g.prec; }
+      if (g) { CONTACTS[k].lat = g.pt[0]; CONTACTS[k].lng = g.pt[1]; CONTACTS[k].geo = g.prec; CONTACTS[k].gv = GEO_V; }
       else { delete CONTACTS[k].lat; delete CONTACTS[k].lng; delete CONTACTS[k].geo; failed.push(miss[i].name); }
     }
   }
