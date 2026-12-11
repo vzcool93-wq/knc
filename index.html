@@ -256,6 +256,7 @@ body.going #next .btns .cmt{min-height:40px}
     <button class="btn addnew" data-act="routedump">🧭 Скопировать маршрут для проверки (без контактов)</button>
     <div class="backup"><button class="btn" data-act="export">💾 Сохранить копию</button><label class="btn">📂 Восстановить<input type="file" id="importFile" accept=".json,application/json" hidden></label></div>
     <p id="syncNote" class="sync"></p>
+    <p class="sync">версия 24</p>
   </div>
   <div id="detail"></div>
 </main>
@@ -1366,10 +1367,12 @@ function routeReview(start, list, end, total, real, miss, before) {
     links.push(`https://www.google.com/maps/dir/${part.map(s => s[1][0].toFixed(6) + "," + s[1][1].toFixed(6)).join("/")}`);
   }
   let prev = start;
+  // далеко от всех остальных клиентов (> 4 км до ближайшего) — скорее всего адрес найден не там
+  const lone = p => { const a = ptOf(p); const d = Math.min(...list.filter(x => x !== p).map(x => hav(a, ptOf(x)))); return list.length > 2 && d > 4; };
   const rows = list.map((p, i) => {
     const pt = ptOf(p), km = hav(prev, pt); prev = pt;
-    const pr = PREC[precOf(p)];
-    return `<div class="rv${precOf(p) === "area" ? " bad" : ""}"><b class="lnum">${i + 1}</b><span class="rvn">${esc(p.name)}<small>${pr[0]} ${pr[1]} · ${km < 1 ? Math.round(km * 1000) + " м" : km.toFixed(1).replace(".", ",") + " км"} от предыдущего</small></span><a class="rvpin" href="https://www.google.com/maps/search/?api=1&query=${pt[0]},${pt[1]}" target="_blank" rel="noopener" aria-label="Где ${esc(p.name)} на карте">📍</a></div>`;
+    const pr = lone(p) ? ["⚠️", "далеко от всех — проверь 📍"] : PREC[precOf(p)];
+    return `<div class="rv${precOf(p) === "area" || lone(p) ? " bad" : ""}"><b class="lnum">${i + 1}</b><span class="rvn">${esc(p.name)}<small>${pr[0]} ${pr[1]} · ${km < 1 ? Math.round(km * 1000) + " м" : km.toFixed(1).replace(".", ",") + " км"} от предыдущего</small></span><a class="rvpin" href="https://www.google.com/maps/search/?api=1&query=${pt[0]},${pt[1]}" target="_blank" rel="noopener" aria-label="Где ${esc(p.name)} на карте">📍</a></div>`;
   }).join("");
   const wrap = document.createElement("div");
   wrap.className = "modal";
@@ -1442,6 +1445,22 @@ function solveRoute(M, n, hasEnd) {
   }
   return best;
 }
+// Соседи ближе 500 м всегда идут подряд: сначала порядок между группами, потом внутри группы — от ближнего к дальнему
+const NEAR_KM = 0.5;
+function solveGrouped(m, P, hasEnd) {
+  const n = P.length, par = [...Array(n)].map((_, i) => i);
+  const find = i => par[i] === i ? i : (par[i] = find(par[i]));
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (hav(P[i], P[j]) < NEAR_KM) par[find(i)] = find(j);
+  const gm = new Map(); for (let i = 0; i < n; i++) { const r = find(i); if (!gm.has(r)) gm.set(r, []); gm.get(r).push(i + 1); }
+  const groups = [...gm.values()];
+  // представитель группы — точка в её «центре»
+  const reps = groups.map(g => g.reduce((b, a) => g.reduce((s, x) => s + hav(P[a - 1], P[x - 1]), 0) < g.reduce((s, x) => s + hav(P[b - 1], P[x - 1]), 0) ? a : b, g[0]));
+  const idx = [0, ...reps, ...(hasEnd ? [n + 1] : [])];
+  const gperm = solveRoute(idx.map(a => idx.map(b => m[a][b])), groups.length, hasEnd);
+  const perm = []; let cur = 0;
+  for (const gi of gperm) { const left = groups[gi - 1].slice(); while (left.length) { left.sort((a, b) => m[cur][a] - m[cur][b]); cur = left.shift(); perm.push(cur); } }
+  return perm;
+}
 function optimizeBox() {
   const S = SETTINGS, hasStart = hasStartPt(), hasPark = hasParkPt();
   const people = ordered().filter(p => !isOff(p) && !isDone(p));
@@ -1492,7 +1511,7 @@ function optimizeBox() {
       const pts = [start, ...ok.map(ptOf)]; if (end) pts.push(end);
       const {m, real} = await travelMatrix(pts);
       say("Подбираю лучший порядок…"); await sleep(30);
-      const perm = solveRoute(m, ok.length, !!end);
+      const perm = solveGrouped(m, ok.map(ptOf), !!end);
       let total = 0, prev = 0; perm.forEach(v => { total += m[prev][v]; prev = v; }); if (end) total += m[prev][ok.length + 1];
       const names = perm.map(v => ok[v - 1].name).concat(bad.map(p => p.name));
       const before = state.order.slice();
