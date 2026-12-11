@@ -169,6 +169,14 @@ body.going #next .btns .cmt{min-height:40px}
 .linkbtn{font:inherit;font-size:12px;font-weight:700;border:0;background:none;color:var(--map);padding:6px 0;cursor:pointer}
 .sheet .fl input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 #cnote{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0}
+.review{max-height:88vh;overflow:auto;max-width:440px}
+.rvlist{display:grid;gap:4px;margin:10px 0}
+.rv{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 10px;border-radius:12px;background:var(--soft)}.rv.bad{background:light-dark(#fde3e1,#3a1512);outline:1.5px solid #d93025}
+.rvn{flex:1;font-weight:700}.rvn small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.rvpin{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:10px;background:var(--mapbg);text-decoration:none;font-size:20px}
+.rvlinks{display:grid;gap:6px;margin-bottom:10px}.rvlinks .btn{min-height:48px;background:var(--mapbg);border-color:var(--map);color:var(--mapink)}
+.pwarn2{background:var(--note);border:2px solid var(--notebd);color:var(--noteink);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600}
+.rv .lnum{flex:none;width:26px;height:26px;font-size:13px;margin:0}
 .backup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
 .backup .btn{font-size:14px;min-height:46px;background:transparent;border-style:dashed;color:var(--muted)}
 .welcome h2{margin:6px 0;font-size:26px}.welcome p{margin:0}
@@ -843,7 +851,7 @@ function formHTML(p) {
     ${f("f_maps", "Ссылка Google Maps", p.maps, "Вставь ссылку «Поделиться» из Google Maps")}
     ${f("f_address", "Адрес", p.address, "Можно пусто — возьму из ссылки")}
     ${f("f_note", "Заметка: код, квартира, вход", p.note, "", true)}
-    ${f("f_coords", "Координаты (для маршрута)", p.lat != null ? p.lat + ", " + p.lng : "", "Заполнится само при построении маршрута. Если адрес найден неправильно — вставь сюда «38.72, -9.14» из Google Maps")}
+    ${f("f_coords", "Координаты (для маршрута)", p.lat != null ? p.lat + ", " + p.lng : "", "Заполнится само при построении маршрута. Точнее всего: в Google Maps зажми дом пальцем → вверху появятся цифры → нажми, скопируй и вставь сюда")}
     <p class="err" id="ferr"></p>
     <button class="btn save" type="submit">💾 Сохранить</button>
     ${isNew ? "" : `<button class="btn del" type="button" data-act="del" data-n="${esc(p.name)}">🗑 Удалить клиента</button>`}
@@ -883,7 +891,7 @@ async function submitForm() {
   if (cIn && !cc) { err.textContent = "Координаты в виде: 38.72, -9.14"; return; }
   const sameCoords = oldP && oldP.lat != null && cIn === oldP.lat + ", " + oldP.lng;
   // адрес поменялся, а координаты остались старые — сбросить, найдутся заново
-  if (cc && !(sameCoords && (oldP.address !== address || oldP.maps !== maps))) { p.lat = cc[0]; p.lng = cc[1]; }
+  if (cc && !(sameCoords && (oldP.address !== address || oldP.maps !== maps))) { p.lat = cc[0]; p.lng = cc[1]; p.geo = sameCoords ? oldP.geo || "manual" : "manual"; }
   const old = editing;
   if (old && !(await confirmBox("Сохранить изменения?", `Данные клиента ${old}${old !== name ? " → " + name : ""} будут заменены.`, "Да, сохранить"))) return;
   const next = CONTACTS.map(x => ({...x}));
@@ -1266,30 +1274,106 @@ function hereNow() {
 // 2) время в пути между всеми точками: OSRM (реальные дороги), без сети — по прямой
 // 3) лучший порядок: точный перебор до 12 клиентов, дальше — улучшение перестановками
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const hav = (a, b) => { const R = 6371, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r; const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 async function geocode(addr) {
-  const q = String(addr).replace(/\s+/g, " ").trim();
-  const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pt&q=" + encodeURIComponent(q), {headers: {"Accept-Language": "pt,en"}});
-  if (!r.ok) throw 0;
-  const j = await r.json();
-  return j && j[0] ? [+j[0].lat, +j[0].lon] : null;
+  // Ищем по нескольким вариантам адреса, рядом с местом выезда. Возвращаем {pt, prec}: house — дом, street — улица, area — район/индекс
+  const near = hasStartPt() ? [+SETTINGS.startLat, +SETTINGS.startLng] : [38.7223, -9.1393];
+  const raw = String(addr).replace(/\s+/g, " ").trim();
+  const cp = (raw.match(/\b\d{4}-\d{3}\b/) || [])[0] || "";
+  // убираем этаж/квартиру: «3º Esq», «2 Dto», «R/C», «apt 4», «piso 2», «andar»
+  const clean = raw.replace(/,?\s*\b\d{1,2}\s*[º°ºo]?\s*(andar|piso)?\s*(esq|esquerdo|dto|dt|direito|frente|frt|trás|tras)\b\.?/gi, "")
+    .replace(/,?\s*\b(r\/c|rc|cave|sub-?cave|loja\s*\w+|apt\.?\s*\w+|apartamento\s*\w+|piso\s*\d+|\d+\s*º?\s*andar|andar\s*\d+)\b\.?/gi, "")
+    .replace(/\s*,\s*,/g, ",").replace(/,\s*$/, "").trim();
+  const street = clean.split(",")[0].trim();
+  const variants = [...new Set([clean, cp ? street + ", " + cp : "", street + ", Lisboa", raw].filter(v => v && v.length > 4))];
+  const far = pt => hav(pt, near) > 45;
+  const VAGUE = ["city", "town", "village", "municipality", "county", "state", "country", "region", "district", "locality", "city_district", "borough"];
+  for (const q of variants) {
+    // 1) Photon (OpenStreetMap, лучше понимает неточные адреса)
+    try {
+      const r = await fetch(`https://photon.komoot.io/api/?limit=5&lang=en&lat=${near[0]}&lon=${near[1]}&q=` + encodeURIComponent(q));
+      if (r.ok) {
+        const j = await r.json();
+        for (const f of j.features || []) {
+          const pr = f.properties || {}, c = f.geometry && f.geometry.coordinates;
+          if (!c || pr.countrycode && pr.countrycode !== "PT") continue;
+          const pt = [c[1], c[0]]; if (far(pt)) continue;
+          if (VAGUE.includes(pr.type)) continue;
+          return {pt, prec: pr.housenumber || pr.type === "house" ? "house" : pr.type === "street" ? "street" : "area"};
+        }
+      }
+    } catch (e) {}
+    await sleep(250);
+  }
+  // 2) Nominatim — запасной, только в районе места выезда
+  for (const q of variants.slice(0, 2)) {
+    try {
+      const vb = [near[1] - .35, near[0] + .25, near[1] + .35, near[0] - .25].join(",");
+      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=3&addressdetails=1&countrycodes=pt&bounded=1&viewbox=${vb}&q=` + encodeURIComponent(q), {headers: {"Accept-Language": "pt,en"}});
+      if (r.ok) {
+        const j = await r.json();
+        const hit = (j || []).find(x => !VAGUE.includes(x.addresstype));
+        if (hit) return {pt: [+hit.lat, +hit.lon], prec: hit.address && hit.address.house_number ? "house" : ["road", "street"].includes(hit.addresstype) ? "street" : "area"};
+      }
+    } catch (e) {}
+    await sleep(1100); // правило Nominatim: не чаще 1 запроса в секунду
+  }
+  return null;
 }
-async function fillCoords(people, progress) {
-  const miss = people.filter(p => !ptOf(p) && p.address);
+// Старые автокоординаты (без пометки geo) ищутся заново — первая версия поиска ошибалась
+const needsGeo = (p, redo) => p.address && !coordsOf(p.maps) && (p.lat == null || (p.geo !== "manual" && (!p.geo || redo)));
+async function fillCoords(people, progress, redo) {
+  const miss = people.filter(p => needsGeo(p, redo));
   const failed = [];
-  let changed = false;
   for (let i = 0; i < miss.length; i++) {
     progress(`Ищу адреса на карте: ${i + 1} из ${miss.length}…`);
-    try {
-      const c = await geocode(miss[i].address);
-      if (c) { const k = CONTACTS.findIndex(x => x.name === miss[i].name); if (k >= 0) { CONTACTS[k].lat = c[0]; CONTACTS[k].lng = c[1]; changed = true; } }
-      else failed.push(miss[i].name);
-    } catch (e) { failed.push(miss[i].name); }
-    if (i < miss.length - 1) await sleep(1100); // правило OpenStreetMap: не чаще 1 запроса в секунду
+    const k = CONTACTS.findIndex(x => x.name === miss[i].name);
+    let g = null; try { g = await geocode(miss[i].address); } catch (e) {}
+    if (k >= 0) {
+      if (g) { CONTACTS[k].lat = g.pt[0]; CONTACTS[k].lng = g.pt[1]; CONTACTS[k].geo = g.prec; }
+      else { delete CONTACTS[k].lat; delete CONTACTS[k].lng; delete CONTACTS[k].geo; failed.push(miss[i].name); }
+    }
   }
-  if (changed) await saveContacts(CONTACTS);
+  if (miss.length) await saveContacts(CONTACTS);
   return failed;
 }
-const hav = (a, b) => { const R = 6371, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r; const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const precOf = p => coordsOf(p.maps) || p.geo === "manual" ? "exact" : p.geo || "street";
+const PREC = {exact: ["✅", "точно"], house: ["✅", "дом найден"], street: ["≈", "только улица"], area: ["⚠️", "только район — проверь!"]};
+// Окно проверки: где приложение «видит» каждого клиента
+function routeReview(start, list, end, total, real, miss, before) {
+  const stops = [["Старт", start], ...list.map(p => [p.name, ptOf(p)]), ...(end ? [["Конец", end]] : [])];
+  // ссылка «весь маршрут в Google Maps» (на телефоне — до 10 точек в одной ссылке)
+  const links = [];
+  for (let i = 0; i < stops.length - 1; i += 9) {
+    const part = stops.slice(i, i + 10);
+    links.push(`https://www.google.com/maps/dir/${part.map(s => s[1][0].toFixed(6) + "," + s[1][1].toFixed(6)).join("/")}`);
+  }
+  let prev = start;
+  const rows = list.map((p, i) => {
+    const pt = ptOf(p), km = hav(prev, pt); prev = pt;
+    const pr = PREC[precOf(p)];
+    return `<div class="rv${precOf(p) === "area" ? " bad" : ""}"><b class="lnum">${i + 1}</b><span class="rvn">${esc(p.name)}<small>${pr[0]} ${pr[1]} · ${km < 1 ? Math.round(km * 1000) + " м" : km.toFixed(1).replace(".", ",") + " км"} от предыдущего</small></span><a class="rvpin" href="https://www.google.com/maps/search/?api=1&query=${pt[0]},${pt[1]}" target="_blank" rel="noopener" aria-label="Где ${esc(p.name)} на карте">📍</a></div>`;
+  }).join("");
+  const wrap = document.createElement("div");
+  wrap.className = "modal";
+  wrap.innerHTML = `<div class="sheet review" role="dialog" aria-modal="true">
+    <h3>🧭 Маршрут · ≈ ${dur(total * 1000)} в дороге</h3>
+    <p>${real ? "Время — по реальным дорогам." : "⚠️ Сервис дорог не ответил — считал по прямой, порядок может быть хуже."} Нажми 📍, чтобы увидеть, где приложение нашло клиента. Если точка не там — ⋯ у клиента → «Координаты».</p>
+    ${miss.length ? `<p class="pwarn2">Не нашёл на карте (стоят в конце): ${esc(miss.join(", "))}</p>` : ""}
+    <div class="rvlist">${rows}</div>
+    <div class="rvlinks">${links.map((l, i) => `<a class="btn" href="${esc(l)}" target="_blank" rel="noopener">🗺 Весь маршрут на карте${links.length > 1 ? " · часть " + (i + 1) : ""}</a>`).join("")}</div>
+    <div class="mbtns"><button class="btn" data-m="undo">↩ Вернуть как было</button><button class="btn mok" data-m="ok">Готово</button></div>
+  </div>`;
+  document.body.appendChild(wrap);
+  requestAnimationFrame(() => wrap.classList.add("open"));
+  const close = () => { wrap.classList.remove("open"); setTimeout(() => wrap.remove(), 250); };
+  wrap.addEventListener("click", e => {
+    e.stopPropagation();
+    const b = e.target.closest("[data-m]");
+    if (e.target === wrap || (b && b.dataset.m === "ok")) return close();
+    if (b && b.dataset.m === "undo") { state.order = before; save(); render(); close(); showToast("Порядок возвращён", false); }
+  });
+}
 async function travelMatrix(pts) {
   try {
     const coords = pts.map(p => p[1].toFixed(6) + "," + p[0].toFixed(6)).join(";");
@@ -1357,7 +1441,8 @@ function optimizeBox() {
       <button class="chip${endMode() === "none" ? " on" : ""}" data-endo="none">🚫 Никуда</button>
       <button class="chip${endMode() === "start" ? " on" : ""}" data-endo="start" ${hasStart ? "" : "disabled"}>🏠 Обратно на выезд</button>
       <button class="chip${endMode() === "park" ? " on" : ""}" data-endo="park" ${hasPark ? "" : "disabled"}>🅿️ Парковка${hasPark ? "" : " (не задана)"}</button></div></div>
-    <p class="hint2">Для расчёта адреса (без имён) уходят в OpenStreetMap, найденные координаты сохраняются на телефоне.</p>
+    <label class="chk"><input type="checkbox" id="o_redo"> 🔄 Заново найти все адреса на карте</label>
+    <p class="hint2">Для расчёта адреса (без имён) уходят в OpenStreetMap, найденные координаты сохраняются на телефоне. Точнее всего — координаты, вставленные вручную (⋯ у клиента).</p>
     <p class="err" id="oerr"></p>
     <div class="mbtns"><button class="btn" data-m="pts">⚙️ Точки</button><button class="btn mok" data-m="go">Построить</button></div>
   </div>`;
@@ -1380,7 +1465,7 @@ function optimizeBox() {
     try {
       let start;
       if (from === "here") { say("Определяю, где я…"); start = await hereNow(); } else start = [+S.startLat, +S.startLng];
-      const failed = await fillCoords(people, say);
+      const failed = await fillCoords(people, say, wrap.querySelector("#o_redo").checked);
       const fresh = people.map(p => CONTACTS.find(x => x.name === p.name) || p);
       const ok = fresh.filter(p => ptOf(p)), bad = fresh.filter(p => !ptOf(p));
       if (ok.length < 2) throw "Не нашёл адреса на карте. Открой клиентов (⋯) и вставь координаты или полную ссылку Google Maps.";
@@ -1393,12 +1478,12 @@ function optimizeBox() {
       const perm = solveRoute(m, ok.length, !!end);
       let total = 0, prev = 0; perm.forEach(v => { total += m[prev][v]; prev = v; }); if (end) total += m[prev][ok.length + 1];
       const names = perm.map(v => ok[v - 1].name).concat(bad.map(p => p.name));
-      remember("Маршрут построен");
+      const before = state.order.slice();
       const inRoute = new Set(names);
       state.order = names.concat(state.order.filter(n => !inRoute.has(n)));
       save(); close(); render(); window.scrollTo({top: 0, behavior: "smooth"});
       const miss = [...new Set([...failed, ...bad.map(p => p.name)])];
-      showToast(`🧭 Маршрут построен · ≈ ${dur(total * 1000)} в дороге${real ? "" : " (примерно, без интернета)"}${miss.length ? ` · не нашёл на карте: ${miss.join(", ")} — они в конце` : ""}`);
+      routeReview(start, perm.map(v => ok[v - 1]), end, total, real, miss, before);
     } catch (x) {
       err.style.color = ""; say(typeof x === "string" ? x : "Не получилось — проверь интернет и попробуй ещё раз");
       busy = false; b.disabled = false;
