@@ -268,8 +268,15 @@ const SKEY = "knc-settings-v1";
 let SETTINGS = {};
 try { SETTINGS = JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; } catch (e) {}
 const saveSettings = () => { try { localStorage.setItem(SKEY, JSON.stringify(SETTINGS)); } catch (e) {} };
-const parkNav = () => SETTINGS.parkLat ? `https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination=${SETTINGS.parkLat},${SETTINGS.parkLng}` : "";
-const parkMap = () => SETTINGS.parkMap || (SETTINGS.parkLat ? `https://www.google.com/maps/search/?api=1&query=${SETTINGS.parkLat},${SETTINGS.parkLng}` : "");
+// Куда еду после последнего клиента: "none" — никуда, "start" — обратно на место выезда, "park" — на парковку
+const has = (a, b) => a != null && a !== "" && b != null && b !== "";
+const hasStartPt = () => has(SETTINGS.startLat, SETTINGS.startLng), hasParkPt = () => has(SETTINGS.parkLat, SETTINGS.parkLng);
+const endMode = () => { const m = SETTINGS.endMode || (hasParkPt() ? "park" : "none"); return m === "start" && hasStartPt() || m === "park" && hasParkPt() ? m : "none"; };
+const END_INFO = {start: {icon: "🏠", label: "Место выезда", go: "Еду обратно"}, park: {icon: "🅿️", label: "Парковка", go: "Еду на парковку"}};
+const endPt = (m = endMode()) => m === "start" ? [+SETTINGS.startLat, +SETTINGS.startLng] : m === "park" ? [+SETTINGS.parkLat, +SETTINGS.parkLng] : null;
+const runEnd = () => (state.run && state.run.endMode) || endMode();
+const parkNav = () => { const e = endPt(runEnd()); return e ? `https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination=${e[0]},${e[1]}` : ""; };
+const parkMap = () => { const m = runEnd(); if (m === "park" && SETTINGS.parkMap) return SETTINGS.parkMap; if (m === "start" && SETTINGS.startMap) return SETTINGS.startMap; const e = endPt(m); return e ? `https://www.google.com/maps/search/?api=1&query=${e[0]},${e[1]}` : ""; };
 function renderHeader() {
   const h = document.getElementById("hdr");
   // код парковки больше не в шапке — он показывается только при подготовке маршрута
@@ -653,20 +660,20 @@ function dur(ms) {
 }
 function lastDeliveryAt() { const ts = Object.values(state.doneAt); return ts.length ? Math.max(...ts) : (state.run ? state.run.start : Date.now()); }
 function finishHTML() {
-  const r = state.run;
-  const navBtn = SETTINGS.parkLat ? `<a class="pin" href="${esc(parkMap())}" target="_blank" rel="noopener" aria-label="Парковка на карте">📍<small>карта</small></a>` : "";
+  const r = state.run, m = runEnd(), E = END_INFO[m];
+  const navBtn = E ? `<a class="pin" href="${esc(parkMap())}" target="_blank" rel="noopener" aria-label="${E.label} на карте">📍<small>карта</small></a>` : "";
   if (!r.parkStart) return `<div class="panel finish">
       <div class="big">🎉</div>
       <h2 class="cond">Все доставлено!</h2>
       <p>Последний клиент в ${hhmm(lastDeliveryAt())} · в пути ${dur(lastDeliveryAt() - r.start)}</p>
-      <button class="startrun park" data-act="topark">🅿️ Еду на парковку</button>
-      <button class="tb" data-act="endrun" style="margin-top:10px">Завершить без парковки</button>
+      ${E ? `<button class="startrun park" data-act="topark">${E.icon} ${E.go}</button>
+      <button class="tb" data-act="endrun" style="margin-top:10px">Завершить здесь</button>` : `<button class="startrun" data-act="endrun">🏁 Завершить доставку</button>`}
     </div>`;
   return `<div class="panel finish">
-      <div class="big">🅿️</div>
-      <h2 class="cond">Еду на парковку</h2>
+      <div class="big">${E ? E.icon : "🏁"}</div>
+      <h2 class="cond">${E ? E.go : "Возвращаюсь"}</h2>
       <p>Выехал в ${hhmm(r.parkStart)} · в пути <b id="parkClock">${dur(Date.now() - r.parkStart)}</b></p>
-      ${SETTINGS.parkLat ? `<div class="addrrow"><a class="addr" href="${esc(parkNav())}" target="_blank" rel="noopener"><span class="ic">🧭</span><span><small>Навигация до парковки</small><b>Парковка</b></span></a>${navBtn}</div>` : ""}
+      ${E ? `<div class="addrrow"><a class="addr" href="${esc(parkNav())}" target="_blank" rel="noopener"><span class="ic">🧭</span><span><small>Навигация</small><b>${E.label}</b></span></a>${navBtn}</div>` : ""}
       <button class="startrun" data-act="endrun">🏁 Завершить доставку</button>
     </div>`;
 }
@@ -693,7 +700,7 @@ function statsHTML() {
     <div class="legs">
       ${row("🚀", "Старт", r.start, null)}
       ${S.legs.map((l, i) => row(`<b class="lnum">${i + 1}</b>`, l.name + (notesOf(l.name).length ? " ✍️" : ""), l.t, l.d, longest && l === longest && n > 2 ? "long" : "")).join("")}
-      ${r.parkStart ? (S.wait > 60000 ? row("⏸", "После последнего клиента", r.parkStart, S.wait, "muted") : "") + row("🅿️", "Парковка", r.end, S.park, "parkleg") : row("🏁", "Завершение", r.end, S.tail, "muted")}
+      ${r.parkStart ? (S.wait > 60000 ? row("⏸", "После последнего клиента", r.parkStart, S.wait, "muted") : "") + row((END_INFO[runEnd()] || END_INFO.park).icon, (END_INFO[runEnd()] || END_INFO.park).label, r.end, S.park, "parkleg") : row("🏁", "Завершение", r.end, S.tail, "muted")}
     </div>
     ${moneyTotal() ? `<div class="money">💶 Получено: <b>${fmtMoney(moneyTotal())}</b></div>` : ""}
     <div class="cnotes runnotes">${state.notes.length ? `<b>✍️ Комментарии</b>${state.notes.map(x => noteRow(x, true)).join("")}` : ""}<button class="tb" data-act="cmtrun">✍️ Добавить комментарий</button></div>
@@ -706,7 +713,7 @@ function reportText() {
   const r = state.run, S = runStats(r, state.doneAt), d = new Date(r.start);
   const lines = [`Доставка ${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}: ${S.legs.length} клиентов, ${hhmm(r.start)}–${hhmm(r.end)} (${dur(S.total)})`,
     `По клиентам: ${dur(S.clientsTime)}, в среднем ${dur(S.legs.length ? S.clientsTime / S.legs.length : 0)}`];
-  if (r.parkStart) lines.push(`До парковки: ${dur(S.park)}`);
+  if (r.parkStart) lines.push(`${(END_INFO[runEnd()] || END_INFO.park).label}: дорога ${dur(S.park)}`);
   S.legs.forEach((l, i) => lines.push(`${i + 1}. ${l.name} — ${hhmm(l.t)} (+${dur(l.d)})${notesOf(l.name).length ? " — " + notesOf(l.name).map(x => x.text).join("; ") : ""}`));
   const extra = state.notes.filter(x => !S.legs.some(l => l.name === x.name));
   if (extra.length) { lines.push("", "Комментарии:"); extra.forEach(x => lines.push(`• ${x.name ? x.name + ": " : ""}${x.text}`)); }
@@ -1008,12 +1015,12 @@ document.addEventListener("click", e => {
       }
     }
     if (a.dataset.act === "startrun") {
-      state.run = {start: Date.now()}; state.done = []; state.doneAt = {}; state.doneDay = dayKey(); save();
+      state.run = {start: Date.now(), endMode: endMode()}; state.done = []; state.doneAt = {}; state.doneDay = dayKey(); save();
       celebrate(a); showToast("🚀 Поехали! Старт в " + hhmm(state.run.start), false); render(); window.scrollTo({top: 0, behavior: "smooth"});
     }
     if (a.dataset.act === "topark") {
       state.run.parkStart = Date.now(); save(); render();
-      if (SETTINGS.parkLat) { const w = window.open(parkNav(), "_blank"); if (!w) location.href = parkNav(); }
+      if (parkNav()) { const w = window.open(parkNav(), "_blank"); if (!w) location.href = parkNav(); }
     }
     if (a.dataset.act === "endnow") {
       confirmBox("Закончить доставку?", "Не все клиенты отмечены. Итоги посчитаются по тем, кто доставлен.", "Да, закончить").then(ok => { if (!ok) return; state.run.end = Date.now(); save(); render(); window.scrollTo(0, 0); });
@@ -1212,9 +1219,10 @@ function pointsBox() {
   wrap.className = "modal";
   wrap.innerHTML = `<form class="sheet" role="dialog" aria-modal="true" id="ptform">
     <h3>⚙️ Точки маршрута</h3>
-    <label class="fl"><span>🏠 Откуда стартую</span><input id="p_start" value="${esc(S.startMap || ptText(S.startLat, S.startLng))}" placeholder="Ссылка Google Maps или 38.72, -9.14" autocomplete="off"><small>Для построения маршрута. <button type="button" class="linkbtn" data-m="here">📍 Взять место, где я сейчас</button></small></label>
+    <label class="fl"><span>🏠 Место выезда</span><input id="p_start" value="${esc(S.startMap || ptText(S.startLat, S.startLng))}" placeholder="Ссылка Google Maps или 38.72, -9.14" autocomplete="off"><small>Для построения маршрута. <button type="button" class="linkbtn" data-m="here">📍 Взять место, где я сейчас</button></small></label>
     <label class="fl"><span>🅿️ Парковка (куда ставлю машину после рейса)</span><input id="p_park" value="${esc(S.parkMap || ptText(S.parkLat, S.parkLng))}" placeholder="Необязательно" autocomplete="off"></label>
     <label class="fl"><span>🔑 Код парковки</span><input id="p_code" value="${esc(S.parkCode || "")}" autocomplete="off"></label>
+    <div class="fl"><span>🏁 После последнего клиента еду</span><div class="seg2">${[["none", "🚫 Никуда"], ["start", "🏠 Обратно на выезд"], ["park", "🅿️ На парковку"]].map(([k, t]) => `<button type="button" class="chip${endMode() === k ? " on" : ""}" data-end="${k}">${t}</button>`).join("")}</div><small>Влияет на порядок клиентов и на экран в конце рейса</small></div>
     <p class="err" id="perr"></p>
     <div class="mbtns"><button type="button" class="btn" data-m="no">Отмена</button><button type="submit" class="btn mok">Сохранить</button></div>
   </form>`;
@@ -1225,6 +1233,8 @@ function pointsBox() {
   wrap.addEventListener("click", e => {
     e.stopPropagation();
     if (e.target === wrap || e.target.closest("[data-m=no]")) return close();
+    const eb = e.target.closest("[data-end]");
+    if (eb) { wrap.dataset.end = eb.dataset.end; wrap.querySelectorAll("[data-end]").forEach(x => x.classList.toggle("on", x === eb)); return; }
     if (e.target.closest("[data-m=here]")) {
       err.textContent = "Определяю место…";
       hereNow().then(c => { wrap.querySelector("#p_start").value = c[0].toFixed(6) + ", " + c[1].toFixed(6); err.textContent = ""; }, m => { err.textContent = m; });
@@ -1238,6 +1248,9 @@ function pointsBox() {
     if (pk && !cp) { err.textContent = "Не вижу координат в ссылке парковки — впиши «38.72, -9.14» или полную ссылку из адресной строки."; return; }
     Object.assign(SETTINGS, {startMap: /^https?:/.test(st) ? st : "", startLat: cs ? cs[0] : null, startLng: cs ? cs[1] : null,
       parkMap: /^https?:/.test(pk) ? pk : "", parkLat: cp ? cp[0] : null, parkLng: cp ? cp[1] : null, parkCode: wrap.querySelector("#p_code").value.trim()});
+    let em = wrap.dataset.end || SETTINGS.endMode || endMode();
+    if (em === "start" && !cs) em = "none"; if (em === "park" && !cp) em = "none";
+    SETTINGS.endMode = em;
     saveSettings(); close(); render(); showToast("Точки сохранены", false);
   });
 }
@@ -1329,7 +1342,7 @@ function solveRoute(M, n, hasEnd) {
   return best;
 }
 function optimizeBox() {
-  const S = SETTINGS, hasStart = S.startLat != null && S.startLat !== "", hasPark = S.parkLat != null && S.parkLat !== "";
+  const S = SETTINGS, hasStart = hasStartPt(), hasPark = hasParkPt();
   const people = ordered().filter(p => !isOff(p) && !isDone(p));
   if (people.length < 2) { showToast("Нужно хотя бы 2 клиента в маршруте", false); return; }
   const wrap = document.createElement("div");
@@ -1338,22 +1351,27 @@ function optimizeBox() {
     <h3>🧭 Оптимальный маршрут · ${people.length}</h3>
     <p>Порядок для клиентов, которые сейчас в маршруте (убранные ✓ не считаются).</p>
     <div class="fl"><span>Откуда стартую</span><div class="seg2">
-      <button class="chip${hasStart ? " on" : ""}" data-from="start" ${hasStart ? "" : "disabled"}>🏠 Точка старта${hasStart ? "" : " (не задана)"}</button>
+      <button class="chip${hasStart ? " on" : ""}" data-from="start" ${hasStart ? "" : "disabled"}>🏠 Место выезда${hasStart ? "" : " (не задано)"}</button>
       <button class="chip${hasStart ? "" : " on"}" data-from="here">📍 Где я сейчас</button></div></div>
-    <label class="chk"><input type="checkbox" id="o_park" ${hasPark ? "checked" : "disabled"}> 🅿️ В конце — на парковку${hasPark ? "" : " (не задана)"}</label>
+    <div class="fl"><span>После последнего клиента</span><div class="seg2">
+      <button class="chip${endMode() === "none" ? " on" : ""}" data-endo="none">🚫 Никуда</button>
+      <button class="chip${endMode() === "start" ? " on" : ""}" data-endo="start" ${hasStart ? "" : "disabled"}>🏠 Обратно на выезд</button>
+      <button class="chip${endMode() === "park" ? " on" : ""}" data-endo="park" ${hasPark ? "" : "disabled"}>🅿️ Парковка${hasPark ? "" : " (не задана)"}</button></div></div>
     <p class="hint2">Для расчёта адреса (без имён) уходят в OpenStreetMap, найденные координаты сохраняются на телефоне.</p>
     <p class="err" id="oerr"></p>
     <div class="mbtns"><button class="btn" data-m="pts">⚙️ Точки</button><button class="btn mok" data-m="go">Построить</button></div>
   </div>`;
   document.body.appendChild(wrap);
   requestAnimationFrame(() => wrap.classList.add("open"));
-  let from = hasStart ? "start" : "here", busy = false;
+  let from = hasStart ? "start" : "here", busy = false, endSel = endMode();
   const err = wrap.querySelector("#oerr"), close = () => { wrap.classList.remove("open"); setTimeout(() => wrap.remove(), 250); };
   wrap.addEventListener("click", async e => {
     e.stopPropagation();
     if (busy) return;
     const f = e.target.closest("[data-from]");
     if (f && !f.disabled) { from = f.dataset.from; wrap.querySelectorAll("[data-from]").forEach(b => b.classList.toggle("on", b === f)); return; }
+    const eo = e.target.closest("[data-endo]");
+    if (eo && !eo.disabled) { endSel = eo.dataset.endo; wrap.querySelectorAll("[data-endo]").forEach(b => b.classList.toggle("on", b === eo)); return; }
     if (e.target === wrap) return close();
     const b = e.target.closest("[data-m]"); if (!b) return;
     if (b.dataset.m === "pts") { close(); pointsBox(); return; }
@@ -1366,7 +1384,8 @@ function optimizeBox() {
       const fresh = people.map(p => CONTACTS.find(x => x.name === p.name) || p);
       const ok = fresh.filter(p => ptOf(p)), bad = fresh.filter(p => !ptOf(p));
       if (ok.length < 2) throw "Не нашёл адреса на карте. Открой клиентов (⋯) и вставь координаты или полную ссылку Google Maps.";
-      const end = wrap.querySelector("#o_park").checked && hasPark ? [+S.parkLat, +S.parkLng] : null;
+      SETTINGS.endMode = endSel; saveSettings();
+      const end = endPt(endSel);
       say("Считаю время в пути…");
       const pts = [start, ...ok.map(ptOf)]; if (end) pts.push(end);
       const {m, real} = await travelMatrix(pts);
@@ -1386,6 +1405,22 @@ function optimizeBox() {
     }
   });
 }
+
+function applySetupLink() {
+  const h = new URLSearchParams(location.hash.replace(/^#/, ""));
+  if (!h.has("start") && !h.has("park") && !h.has("end")) return;
+  const msg = [];
+  const cs = coordsOf(h.get("start") || ""), cp = coordsOf(h.get("park") || "");
+  if (cs) { SETTINGS.startLat = cs[0]; SETTINGS.startLng = cs[1]; SETTINGS.startMap = ""; msg.push("место выезда"); }
+  if (cp) { SETTINGS.parkLat = cp[0]; SETTINGS.parkLng = cp[1]; SETTINGS.parkMap = ""; msg.push("парковка"); }
+  if (["none", "start", "park"].includes(h.get("end"))) { SETTINGS.endMode = h.get("end"); msg.push("конец рейса"); }
+  saveSettings();
+  history.replaceState(null, "", location.pathname + location.search);
+  setTimeout(() => showToast(msg.length ? "✅ Сохранено: " + msg.join(", ") : "Ссылка настройки не распознана", false), 300);
+  return true;
+}
+applySetupLink();
+window.addEventListener("hashchange", () => { if (applySetupLink()) { renderHeader(); render(); } });
 
 renderHeader();
 render();
