@@ -1290,10 +1290,14 @@ async function geocode(addr) {
   // сокращения Google → полные слова, как в OpenStreetMap
   const ABBR = [[/^R\.?\s/i, "Rua "], [/^Av\.?\s|^Avda\.?\s/i, "Avenida "], [/^Tv\.?\s|^Trav\.?\s/i, "Travessa "], [/^Lg\.?\s|^Lgo\.?\s/i, "Largo "], [/^P[çc]\.?\s|^Pr\.?\s|^Pça\.?\s/i, "Praça "],
     [/^Estr\.?\s/i, "Estrada "], [/^C[çc]\.?\s|^Cç\.ª?\s|^Calç\.?\s/i, "Calçada "], [/^Al\.?\s/i, "Alameda "], [/^Bc\.?\s/i, "Beco "], [/^Esc\.?\s|^Escad\.?\s/i, "Escadinhas "], [/^Q\.?ta\.?\s|^Qta\.?\s/i, "Quinta "], [/^Pq\.?\s/i, "Parque "], [/^Rot\.?\s/i, "Rotunda "], [/^Vla\.?\s/i, "Vila "]];
-  const full = x => ABBR.reduce((t, [re, w]) => t.replace(re, w), x).replace(/\bDr\.\s/g, "Doutor ").replace(/\bEng\.?º?\s/g, "Engenheiro ").replace(/\bSto\.?\s/g, "Santo ").replace(/\bSta\.?\s/g, "Santa ").replace(/\bD\.\s/g, "Dom ").replace(/\bS\.\s/g, "São ");
+  const full = x => ABBR.reduce((t, [re, w]) => t.replace(re, w), x).replace(/\bDr\.\s/g, "Doutor ").replace(/\bEng\.?º?\s/g, "Engenheiro ").replace(/\bSto\.?\s/g, "Santo ").replace(/\bSta\.?\s/g, "Santa ").replace(/\bD\.\s/g, "Dom ").replace(/\bS\.\s/g, "São ").replace(/\bAlm\.\s/g, "Almirante ").replace(/\bGen\.\s/g, "General ").replace(/\bCap\.\s/g, "Capitão ").replace(/\bProf\.\s/g, "Professor ").replace(/\bCons\.\s/g, "Conselheiro ").replace(/\bCmdt\.\s|\bCom\.\s/g, "Comandante ").replace(/\bMq\.\s|\bMarq\.\s/g, "Marquês ").replace(/\bInf\.\s/g, "Infante ").replace(/\bBrig\.\s/g, "Brigadeiro ");
   const cleanF = full(clean), streetF = full(street);
   const variants = [...new Set([cleanF, cp ? streetF + ", " + cp : "", streetF + ", Lisboa", clean, raw].filter(v => v && v.length > 4))];
-  const far = pt => hav(pt, near) > 45;
+  const far = pt => hav(pt, near) > 30;
+  // индекс в адресе (1900-314) — главный ориентир: чужой индекс = чужая улица с тем же названием
+  const cp4 = cp.slice(0, 4);
+  const inLisbon = /lisbo/i.test(raw) || /^1\d{3}$/.test(cp4) || !cp4;
+  const score = (pr, pt) => (cp4 && pr.postcode ? (String(pr.postcode).startsWith(cp4) ? 4 : -9) : 0) + (inLisbon && /lisbo/i.test(pr.city || pr.county || "") ? 2 : 0) + (pr.housenumber ? 1 : 0) - hav(pt, near) / 8;
   const VAGUE = ["city", "town", "village", "municipality", "county", "state", "country", "region", "district", "locality", "city_district", "borough"];
   for (const q of variants) {
     // 1) Photon (OpenStreetMap, лучше понимает неточные адреса)
@@ -1301,13 +1305,16 @@ async function geocode(addr) {
       const r = await fetch(`https://photon.komoot.io/api/?limit=5&lang=en&lat=${near[0]}&lon=${near[1]}&q=` + encodeURIComponent(q));
       if (r.ok) {
         const j = await r.json();
+        let best = null;
         for (const f of j.features || []) {
           const pr = f.properties || {}, c = f.geometry && f.geometry.coordinates;
           if (!c || pr.countrycode && pr.countrycode !== "PT") continue;
           const pt = [c[1], c[0]]; if (far(pt)) continue;
           if (VAGUE.includes(pr.type)) continue;
-          return {pt, prec: pr.housenumber || pr.type === "house" ? "house" : pr.type === "street" ? "street" : "area"};
+          const sc = score(pr, pt); if (sc < -3) continue;
+          if (!best || sc > best.sc) best = {sc, pt, prec: pr.housenumber || pr.type === "house" ? "house" : pr.type === "street" ? "street" : "area"};
         }
+        if (best) return {pt: best.pt, prec: best.prec};
       }
     } catch (e) {}
     await sleep(250);
@@ -1319,7 +1326,7 @@ async function geocode(addr) {
       const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=3&addressdetails=1&countrycodes=pt&bounded=1&viewbox=${vb}&q=` + encodeURIComponent(q), {headers: {"Accept-Language": "pt,en"}});
       if (r.ok) {
         const j = await r.json();
-        const hit = (j || []).find(x => !VAGUE.includes(x.addresstype));
+        const hit = (j || []).find(x => !VAGUE.includes(x.addresstype) && !(cp4 && x.address && x.address.postcode && !String(x.address.postcode).startsWith(cp4)));
         if (hit) return {pt: [+hit.lat, +hit.lon], prec: hit.address && hit.address.house_number ? "house" : ["road", "street"].includes(hit.addresstype) ? "street" : "area"};
       }
     } catch (e) {}
@@ -1328,15 +1335,17 @@ async function geocode(addr) {
   return null;
 }
 // Старые автокоординаты (без пометки geo) ищутся заново — первая версия поиска ошибалась
-const GEO_V = 2; // версия поиска: при улучшении поиска автокоординаты ищутся заново
-const needsGeo = (p, redo) => p.address && !coordsOf(p.maps) && (p.lat == null || (p.geo !== "manual" && (p.gv !== GEO_V || redo)));
+const GEO_V = 3; // версия поиска: при улучшении поиска автокоординаты ищутся заново
+const needsGeo = (p, redo) => (p.address || placeFromLink(p.maps)) && !coordsOf(p.maps) && (p.lat == null || (p.geo !== "manual" && (p.gv !== GEO_V || redo)));
 async function fillCoords(people, progress, redo) {
   const miss = people.filter(p => needsGeo(p, redo));
   const failed = [];
   for (let i = 0; i < miss.length; i++) {
     progress(`Ищу адреса на карте: ${i + 1} из ${miss.length}…`);
     const k = CONTACTS.findIndex(x => x.name === miss[i].name);
-    let g = null; try { g = await geocode(miss[i].address); } catch (e) {}
+    const fromLink = placeFromLink(miss[i].maps);
+    const q = /\d{4}-\d{3}/.test(fromLink) && !/\d{4}-\d{3}/.test(miss[i].address) ? fromLink : miss[i].address;
+    let g = null; try { g = await geocode(q); } catch (e) {}
     if (k >= 0) {
       if (g) { CONTACTS[k].lat = g.pt[0]; CONTACTS[k].lng = g.pt[1]; CONTACTS[k].geo = g.prec; CONTACTS[k].gv = GEO_V; }
       else { delete CONTACTS[k].lat; delete CONTACTS[k].lng; delete CONTACTS[k].geo; failed.push(miss[i].name); }
@@ -1515,7 +1524,8 @@ function routeDump() {
   wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><h3>🧭 Маршрут для проверки</h3>
     <p>Только имена из приложения, адреса, ссылки и координаты. Контактов, кодов и заметок нет.</p>
     <textarea id="dumpta" rows="9" readonly style="width:100%;font:13px/1.4 monospace;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">${esc(txt)}</textarea>
-    <div class="mbtns"><button class="btn" data-m="no">Закрыть</button><button class="btn mok" data-m="copy">📋 Скопировать</button></div></div>`;
+    <div class="mbtns"><button class="btn" data-m="no">Закрыть</button><button class="btn mok" data-m="copy">📋 Скопировать</button></div>
+    <button class="tb" data-m="paste" style="margin-top:10px;width:100%">📥 Вставить исправления от Claude</button></div>`;
   document.body.appendChild(wrap);
   requestAnimationFrame(() => wrap.classList.add("open"));
   const close = () => { wrap.classList.remove("open"); setTimeout(() => wrap.remove(), 250); };
@@ -1528,6 +1538,41 @@ function routeDump() {
       showToast(ok ? "📋 Скопировано — вставь в чат с Claude" : "Не удалось — выдели текст и скопируй вручную", false);
       if (ok) close();
     }
+    if (b && b.dataset.m === "paste") { close(); fixBox(); }
+  });
+}
+// Исправления: строки «Имя | адрес» или «Имя | адрес | ссылка | 38.7, -9.1» — меняют адрес (и координаты) клиента с таким именем
+function fixBox() {
+  inputArea("📥 Исправления адресов", "Вставь текст от Claude. Каждая строка: Имя | адрес (| ссылка | координаты).").then(async t => {
+    if (!t) return;
+    let n = 0; const unknown = [];
+    for (const line of t.split(/\n+/)) {
+      const parts = line.replace(/^\s*\d+\.\s*/, "").split("|").map(x => x.trim());
+      if (parts.length < 2 || !parts[0]) continue;
+      const k = CONTACTS.findIndex(x => x.name.trim().toLowerCase() === parts[0].toLowerCase());
+      if (k < 0) { unknown.push(parts[0]); continue; }
+      const c = CONTACTS[k];
+      if (parts[1] && parts[1] !== "—" && parts[1] !== c.address) { c.address = parts[1]; delete c.lat; delete c.lng; delete c.geo; delete c.gv; }
+      const cc = parts.slice(2).map(x => coordsOf(x.replace(/\s*\(.*$/, ""))).find(Boolean);
+      if (cc) { c.lat = cc[0]; c.lng = cc[1]; c.geo = "manual"; }
+      n++;
+    }
+    await saveContacts(CONTACTS); render();
+    showToast(`Обновлено клиентов: ${n}` + (unknown.length ? ` · не нашёл: ${unknown.join(", ")}` : ""), false);
+  });
+}
+function inputArea(title, hint) {
+  return new Promise(resolve => {
+    const wrap = document.createElement("div");
+    wrap.className = "modal";
+    wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><p>${esc(hint)}</p>
+      <textarea id="iarea" rows="8" style="width:100%;font:13px/1.4 monospace;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></textarea>
+      <div class="mbtns"><button class="btn" data-m="no">Отмена</button><button class="btn mok" data-m="ok">Применить</button></div></div>`;
+    document.body.appendChild(wrap);
+    requestAnimationFrame(() => wrap.classList.add("open"));
+    const ta = wrap.querySelector("#iarea"); setTimeout(() => ta.focus(), 60);
+    const close = v => { wrap.classList.remove("open"); setTimeout(() => wrap.remove(), 250); resolve(v); };
+    wrap.addEventListener("click", e => { e.stopPropagation(); const b = e.target.closest("[data-m]"); if (e.target === wrap || (b && b.dataset.m === "no")) close(null); else if (b && b.dataset.m === "ok") close(ta.value.trim()); });
   });
 }
 
